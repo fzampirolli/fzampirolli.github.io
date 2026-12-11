@@ -10,7 +10,7 @@ window.PUBS=[
 "s": false
 },
 {
-"y": 2025,
+"y": 2026,
 "t": "Intelligent Feedback for Individualized Introductory Programming Exercises",
 "a": "Francisco de Assis Zampirolli, Fernando Teubl Ferreira, Paulo Henrique Pisani, Thiago Alexandre Paiares e Silva",
 "v": "Computer Applications in Engineering Education",
