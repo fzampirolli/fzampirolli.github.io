@@ -66,3 +66,18 @@
   const qi=$("#pubQ"); if(qi) qi.oninput=()=>{q=qi.value; if(q&&filt==="sel"){filt="all";$$("#pubTools button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"))} renderPubs()};
   renderPubs();
 })();
+
+// orientações: filtro por nível e "ver todas"
+(function(){
+  const sec=document.getElementById("orientacoes"); if(!sec) return;
+  const lista=sec.querySelector(".or-done"), mais=sec.querySelector(".or-more");
+  if(!lista) return;
+  sec.querySelectorAll(".or-f button").forEach(b=>b.onclick=()=>{
+    sec.querySelectorAll(".or-f button").forEach(x=>x.classList.toggle("on",x===b));
+    const lv=b.dataset.lv;
+    lista.querySelectorAll("li").forEach(li=>li.hidden=!!lv&&li.dataset.lv!==lv);
+    lista.classList.toggle("curto",!lv&&!lista.dataset.aberta);
+    if(mais) mais.hidden=!!lv||!!lista.dataset.aberta;
+  });
+  if(mais) mais.querySelector("button").onclick=()=>{lista.dataset.aberta=1;lista.classList.remove("curto");mais.hidden=true};
+})();

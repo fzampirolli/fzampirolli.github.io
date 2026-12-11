@@ -87,6 +87,7 @@ def lattes_rtf(caminho):
         m = re.match(r"^(\d{4})\t(.+)$", l)
         if m:
             d["premios"].append({"ano": m.group(1), "descricao": m.group(2).strip()})
+    d["lista"] = orientacoes_rtf(linhas)
     # totais de produção
     for l in linhas:
         m = re.match(r"^(.*?)\.*\t(\d+)\s*$", l)
@@ -112,6 +113,56 @@ def lattes_rtf(caminho):
     return d
 
 
+NIVEIS = [  # (cabeçalho no RTF, chave, rótulo pt, en)
+    ("Teses de doutorado", "doutorado", "Doutorado", "PhD"),
+    ("Dissertações de mestrado", "mestrado", "Mestrado", "MSc"),
+    ("Monografias de conclusão de curso de aperfeiçoamento", "especializacao", "Especialização", "Specialization"),
+    ("Trabalhos de conclusão de curso de graduação", "tcc", "TCC", "BSc thesis"),
+    ("Iniciação científica", "iniciacao_cientifica", "Iniciação científica", "Undergrad research"),
+    ("Orientação de outra natureza", "outros", "Outras", "Other"),
+]
+SIGLAS = {"Universidade Federal do ABC": "UFABC", "Serviço Nacional de Aprendizagem Comercial": "Senac", "Centro Universitário Senac": "Senac",
+          "Conselho Nacional de Desenvolvimento Científico e Tecnológico": "CNPq", "Coordenação de Aperfeiçoamento de Pessoal de Nível Superior": "CAPES",
+          "Financiadora de Estudos e Projetos": "FINEP", "Fundação de Amparo à Pesquisa do Estado de São Paulo": "FAPESP"}
+
+
+def separa_nome(txt):
+    """'Carlos M. Takara; Ana B. Silva. Título do trabalho' -> (nomes, título): corta no 1º '. ' que não segue uma inicial."""
+    for i in range(len(txt) - 1):
+        if txt[i] == "." and txt[i + 1] == " ":
+            palavra = txt[:i].replace(";", " ").split()[-1] if txt[:i].split() else ""
+            if len(palavra) > 1:
+                return txt[:i].strip(), txt[i + 2:].strip()
+    return "", txt
+
+
+def orientacoes_rtf(linhas):
+    out, estado, nivel = [], None, None
+    for l in linhas:
+        t = l.strip()
+        if t == "Orientações e supervisões concluídas":
+            estado = "conc"; continue
+        if t == "Orientações e supervisões em andamento":
+            estado = "and"; continue
+        if estado and t.startswith("Demais trabalhos") or t == "Eventos":
+            if estado: break
+        if not estado:
+            continue
+        cab = next((n for n in NIVEIS if t.startswith(n[0])), None)
+        if cab and not t[0].isdigit():
+            nivel = cab[1]; continue
+        m = re.match(r"^\d+\. (.+?)\. (\d{4})\. ([^-]+?) - (.+)$", t)
+        if not (m and nivel):
+            continue
+        nome, titulo = separa_nome(m.group(1))
+        resto = m.group(4)
+        inst, _, ag = resto.partition(". Inst. financiadora: ")
+        inst, ag = inst.strip().rstrip("."), ag.strip().rstrip(".")
+        out.append({"estado": estado, "nivel": nivel, "nome": nome, "titulo": titulo, "ano": int(m.group(2)),
+                    "inst": SIGLAS.get(inst, inst), "agencia": SIGLAS.get(ag, ag)})
+    return out
+
+
 def lattes_api():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import coletar_lattes as C
@@ -123,6 +174,9 @@ def lattes_api():
          "bancas": Counter(), "softwares": len(cv["patentes_registros"]["programas_computador"])}
     pb = cv["producao_bibliografica"]
     d["pubs"] = sum(len(pb.get(k, [])) for k in ("artigos_periodicos", "trabalhos_completos_congressos", "livros_publicados", "capitulos_livros"))
+    d["lista"] = [{"estado": "conc" if est == "concluidas" else "and", "nivel": niv, "nome": o.get("orientando", ""),
+                   "titulo": o.get("titulo", ""), "ano": int(o.get("ano") or 0), "inst": "", "agencia": SIGLAS.get(o.get("agencia", ""), o.get("agencia", ""))}
+                  for est, grupos in cv["orientacoes"].items() for niv, lst in grupos.items() for o in lst]
     raiz = C.Api(LATTES_ID, os.path.join(tmp, "b")).xml("bancas")
     tags = Counter(e.tag for e in raiz.iter()) if raiz is not None else Counter()
     d["bancas"].update({"mestrado": tags["PARTICIPACAO-EM-BANCA-DE-MESTRADO"],
@@ -207,7 +261,31 @@ def html_orientacoes(L):
     if partes_pt:
         jpt = ", ".join(partes_pt[:-1]) + " e " + partes_pt[-1] if len(partes_pt) > 1 else partes_pt[0]
         jen = ", ".join(partes_en[:-1]) + " and " + partes_en[-1] if len(partes_en) > 1 else partes_en[0]
-        h += f'    <p class="reveal bancas">{bi("🧑‍⚖️ Bancas: " + jpt + ".", "🧑‍⚖️ Committees: " + jen + " boards.")}</p>'
+        L["_bancas"] = f'<p class="reveal bancas">{bi("🧑‍⚖️ Bancas: " + jpt + ".", "🧑‍⚖️ Committees: " + jen + " boards.")}</p>'
+    return h + "    "
+
+
+def html_lista_orientacoes(lista):
+    rot = {k: (pt, en) for _, k, pt, en in NIVEIS}
+    def item(o, cls):
+        tit = esc(o["titulo"]) if o["titulo"] and o["titulo"].lower() != "a definir" else bi("Tema em definição", "Topic being defined")
+        extra = " · ".join(x for x in (o["inst"] if o["inst"] != "UFABC" else "", o["agencia"]) if x)
+        return (f'      <li class="{cls} lv-{o["nivel"]}" data-lv="{o["nivel"]}"><span class="lv">{bi(*rot[o["nivel"]])}</span>'
+                f'<span class="yr">{o["ano"] or ""}</span><b>{esc(o["nome"].replace(";", ","))}</b><span class="tt">{tit}</span>'
+                + (f'<small>{esc(extra)}</small>' if extra else "") + "</li>\n")
+    ordem = {k: i for i, (_, k, _, _) in enumerate(NIVEIS)}
+    andam = sorted([o for o in lista if o["estado"] == "and"], key=lambda o: (ordem[o["nivel"]], -o["ano"], o["nome"]))
+    conc = sorted([o for o in lista if o["estado"] == "conc"], key=lambda o: (-o["ano"], ordem[o["nivel"]], o["nome"]))
+    h = f'\n    <h3 class="or-h">{bi("🌱 Em andamento", "🌱 In progress")} <em>{len(andam)}</em></h3>\n    <ul class="or-now">\n'
+    h += "".join(item(o, "reveal") for o in andam) + "    </ul>\n"
+    h += f'    <h3 class="or-h">{bi("🎓 Concluídas", "🎓 Completed")} <em>{len(conc)}</em></h3>\n    <div class="or-f" role="group">'
+    h += f'<button data-lv="" class="on">{bi("Todas", "All")} <em>{len(conc)}</em></button>'
+    for _, k, pt, en in NIVEIS:
+        n = sum(1 for o in conc if o["nivel"] == k)
+        if n:
+            h += f'<button data-lv="{k}">{bi(pt, en)} <em>{n}</em></button>'
+    h += '</div>\n    <ol class="or-done curto">\n' + "".join(item(o, "") for o in conc) + "    </ol>\n"
+    h += f'    <p class="or-more"><button class="btn ghost sm" type="button">{bi("Ver todas ↓", "Show all ↓")}</button></p>\n    '
     return h
 
 
@@ -342,6 +420,8 @@ def main():
         log(f"fonte {L['fonte']} ({L['data']}): {len(L['premios'])} prêmios, orientações concluídas {sum(L['conc'][k] for k in ('mestrado','especializacao','tcc','iniciacao_cientifica'))}")
         doc = troca(doc, "premios", html_premios(L["premios"]) + "    ")
         doc = troca(doc, "orientacoes", html_orientacoes(L))
+        if L.get("lista"):
+            doc = troca(doc, "lista-orientacoes", html_lista_orientacoes(L["lista"]) + L.get("_bancas", ""))
         ninov = sum(1 for p in L["premios"] if norm(p["descricao"]).startswith("premio ufabc de inovacao"))
         doc = troca(doc, "softwares", "<p>" + bi(f"{L['softwares']} programas de computador registrados e {ninov} Prêmios UFABC de Inovação.",
                                                 f"{L['softwares']} registered software programs and {ninov} UFABC Innovation Awards.") + "</p>")
@@ -400,11 +480,11 @@ def main():
         log("FALHOU, mantendo o atual:", e)
 
     doc = troca(doc, "stats", f"""
-      <div class="stat"><b data-count="{cur['cit']}">{cur['cit']}</b>{bi("citações (Scholar)", "citations (Scholar)")}</div>
-      <div class="stat"><b data-count="{cur['h']}">{cur['h']}</b><span>h-index</span></div>
-      <div class="stat"><b data-count="{cur['pubs']}" data-plus>{cur['pubs']}+</b>{bi("publicações", "publications")}</div>
-      <div class="stat"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}</div>
-      <div class="stat"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}</div>""")
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['cit']}">{cur['cit']}</b>{bi("citações", "citations")}<i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['h']}">{cur['h']}</b><span>h-index</span><i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['pubs']}" data-plus>{cur['pubs']}+</b>{bi("publicações", "publications")}<i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape={SIAPE}" target="_blank" rel="noopener" title="SIGAA"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}<i class="src">SIGAA ↗</i></a>
+      <a class="stat" href="http://lattes.cnpq.br/{LATTES_ID}" target="_blank" rel="noopener" title="Lattes"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}<i class="src">Lattes ↗</i></a>""")
 
     rod = trecho(doc, "rodape")
     if fonte_cit:
