@@ -245,3 +245,8 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0;letter-sp
 
 .hero .tag .hl{background:linear-gradient(transparent 58%,var(--hl1) 58%,var(--hl2) 92%,transparent 92%);padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hero .tag b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.card .go.two{display:flex;flex-wrap:wrap;gap:8px 14px}
+.card .go.two a{color:var(--c);text-decoration:none}
+.card .go.two a:hover{text-decoration:underline}
+.card .go.two a+a{color:var(--muted);font-weight:500}
