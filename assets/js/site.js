@@ -67,17 +67,108 @@
   renderPubs();
 })();
 
-// orientações: filtro por nível e "ver todas"
+// orientações: busca + filtros (situação, nível, período) + "ver mais"
 (function(){
-  const sec=document.getElementById("orientacoes"); if(!sec) return;
-  const lista=sec.querySelector(".or-done"), mais=sec.querySelector(".or-more");
-  if(!lista) return;
-  sec.querySelectorAll(".or-f button").forEach(b=>b.onclick=()=>{
-    sec.querySelectorAll(".or-f button").forEach(x=>x.classList.toggle("on",x===b));
-    const lv=b.dataset.lv;
-    lista.querySelectorAll("li").forEach(li=>li.hidden=!!lv&&li.dataset.lv!==lv);
-    lista.classList.toggle("curto",!lv&&!lista.dataset.aberta);
-    if(mais) mais.hidden=!!lv||!!lista.dataset.aberta;
+  const sec=document.getElementById("orientacoes"); if(!sec||!sec.querySelector(".oc-grid")) return;
+  const itens=[...sec.querySelectorAll(".oc")], cont=sec.querySelector(".or-count"), mais=sec.querySelector(".or-more"), q=sec.querySelector(".or-q");
+  const f={st:"",lv:"",p:"",a:""}; let lim=12;
+  const pt=()=>document.documentElement.lang==="pt-BR";
+  const sa=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  function aplica(){
+    const t=sa(q.value.trim()); let k=0, tot=0;
+    itens.forEach(li=>{
+      const ok=(!f.st||li.dataset.st===f.st)&&(!f.lv||li.dataset.lv===f.lv)&&(!f.p||li.dataset.p===f.p)&&(!f.a||li.dataset.a===f.a)&&(!t||li.dataset.q.includes(t));
+      if(ok) tot++;
+      li.hidden=!ok||++k>lim&&ok;
+      if(!ok) k--;
+    });
+    cont.textContent=pt()?`${tot} ${tot===1?"orientação":"orientações"}`:`${tot} supervision${tot===1?"":"s"}`;
+    mais.hidden=tot<=lim;
+    mais.querySelector("button").textContent=pt()?`Ver mais ${tot-lim} ↓`:`Show ${tot-lim} more ↓`;
+  }
+  sec.querySelectorAll(".or-tools button").forEach(b=>b.onclick=()=>{
+    const g=Object.keys(b.dataset)[0], v=b.dataset[g];
+    f[g]=f[g]===v&&g!=="st"?"":v;
+    sec.querySelectorAll(`.or-tools button[data-${g}]`).forEach(x=>x.classList.toggle("on",x.dataset[g]===f[g]&&(g==="st"||f[g]!=="")));
+    lim=12; aplica();
   });
-  if(mais) mais.querySelector("button").onclick=()=>{lista.dataset.aberta=1;lista.classList.remove("curto");mais.hidden=true};
+  q.oninput=()=>{lim=12;aplica()};
+  mais.querySelector("button").onclick=()=>{lim=1e9;aplica()};
+  document.addEventListener("fz-lang",aplica);
+  // cartões de números: aplicam o filtro e rolam até a lista
+  const marca=()=>{
+    sec.querySelectorAll(".or-tools button").forEach(x=>{const g=Object.keys(x.dataset)[0];x.classList.toggle("on",x.dataset[g]===f[g]&&(g==="st"||f[g]!==""))});
+    sec.querySelectorAll(".sup button").forEach(x=>x.classList.toggle("on",x.dataset.st===f.st&&x.dataset.lv===f.lv));
+  };
+  sec.querySelectorAll(".sup button").forEach(b=>b.onclick=()=>{
+    f.st=b.dataset.st; f.lv=b.dataset.lv; f.p=""; f.a=""; q.value=""; lim=1e9; marca(); aplica();
+    sec.querySelector(".or-tools").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  sec.querySelectorAll(".or-tools button").forEach(b=>b.addEventListener("click",marca));
+  aplica();
+
+  // ---- grafo das orientações: ilhas por área ou por tipo; bolinhas = alunos ----
+  const svg=sec.querySelector(".or-graf svg"), tip=sec.querySelector(".or-graf .rd-tip"); if(!svg) return;
+  const NS="http://www.w3.org/2000/svg";
+  const txt=(el,s)=>el.querySelector(s)?el.querySelector(s).cloneNode(true):null;
+  const nomeDe=(lista,k)=>{const b=sec.querySelector(`.or-tools button[data-${lista}="${k}"]`);return b?[...b.querySelectorAll(pt()?".pt":".en")].map(x=>x.textContent).join(""):k};
+  const COR={doutorado:"#a99bf5",mestrado:"#f29cc4",tcc:"#f6b17f",iniciacao_cientifica:"#7fd1ae",especializacao:"#8fb8f2",outros:"#f2cf6b",
+             edu:"#a99bf5",saude:"#f29cc4",robo:"#f6b17f",ia:"#8fb8f2",img:"#7fd1ae",soft:"#f2cf6b",def:"#cfcbe0",outrosA:"#cfcbe0"};
+  const cor=k=>COR[k]||"#cfcbe0";
+  const alunos=itens.map((li,i)=>({i,li,a:li.dataset.a,lv:li.dataset.lv,st:li.dataset.st,
+    nome:li.querySelector("b").textContent,tit:li.querySelector("p"),ano:li.querySelector(".oc-yr").textContent}));
+  let modo=location.search.includes("og=lv")?"lv":"a";
+  sec.querySelectorAll(".or-gmode button").forEach(x=>x.classList.toggle("on",x.dataset.g===modo));
+  function desenha(){
+    const chave=modo==="a"?"a":"lv", outra=modo==="a"?"lv":"a";
+    const grupos=[...new Set(alunos.map(x=>x[chave]))].map(g=>({g,m:alunos.filter(x=>x[chave]===g)}))
+      .sort((A,B)=>B.m.length-A.m.length);
+    const rr=9, passo=2*rr+5;
+    grupos.forEach((G,k)=>{   // girassol: pontos espalhados por igual dentro do círculo
+      G.m.sort((x,y)=>x[outra].localeCompare(y[outra])||(y.ano-x.ano));
+      G.pts=G.m.map((x,j)=>{const r=passo*.62*Math.sqrt(j+.5),t=j*2.39996;return [r*Math.cos(t),r*Math.sin(t)]});
+      G.R=passo*.62*Math.sqrt(G.m.length)+rr+16;
+    });
+    // ilhas em linhas (como texto): sem sobreposição e com espaço para o rótulo de cada uma
+    const LARG=Math.max(1000,...grupos.map(G=>2*G.R)), linhas=[[]]; let w=0;
+    grupos.forEach(G=>{const lw=Math.max(2*G.R,nomeDe(chave,G.g).length*8.2+30);G.lw=lw;
+      if(w+lw>LARG&&linhas[linhas.length-1].length){linhas.push([]);w=0} linhas[linhas.length-1].push(G); w+=lw+34});
+    let y=0;
+    linhas.forEach(L=>{const h=Math.max(...L.map(G=>G.R)), tot=L.reduce((s,G)=>s+G.lw,0)+34*(L.length-1); let x=-tot/2;
+      L.forEach(G=>{G.x=x+G.lw/2;G.y=y+34+h;x+=G.lw+34}); y+=2*h+56});
+    const x0=Math.min(...grupos.map(G=>G.x-G.lw/2))-10,x1=Math.max(...grupos.map(G=>G.x+G.lw/2))+10,
+          y0=Math.min(...grupos.map(G=>G.y-G.R))-40,y1=Math.max(...grupos.map(G=>G.y+G.R))+16;
+    svg.setAttribute("viewBox",`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+    svg.innerHTML="";
+    const el=(t,at,pai=svg)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);pai.appendChild(e);return e};
+    grupos.forEach(G=>{
+      const g=el("g",{class:"og-ilha",tabindex:0});
+      el("circle",{cx:G.x,cy:G.y,r:G.R,style:`--c:${cor(G.g==="outros"&&chave==="a"?"outrosA":G.g)}`},g);
+      const t=el("text",{x:G.x,y:G.y-G.R-10,"text-anchor":"middle",class:"og-t"},g);
+      t.textContent=`${nomeDe(chave,G.g).replace(/\s*\d+$/,"")} · ${G.m.length}`;
+      g.onclick=()=>{f.st="";f.lv="";f.a="";f.p="";q.value="";f[chave]=G.g;lim=1e9;marca();aplica();sec.querySelector(".or-count").scrollIntoView({behavior:"smooth",block:"start"})};
+      G.m.forEach((x,j)=>{
+        const [px,py]=G.pts[j];
+        const c=el("circle",{cx:G.x+px,cy:G.y+py,r:x.lv==="doutorado"?rr+3:x.lv==="mestrado"?rr+1.5:rr,class:"og-n"+(x.st==="and"?" and":""),style:`--c:${cor(x[outra]==="outros"&&outra==="a"?"outrosA":x[outra])}`});
+        c.addEventListener("pointerenter",()=>{
+          tip.innerHTML=`<b>${x.nome}</b><span>${nomeDe("lv",x.lv).replace(/\s*\d+$/,"")} · ${x.ano}${x.st==="and"?(pt()?" · em andamento":" · in progress"):""}</span><span class="tt"></span>`;
+          tip.querySelector(".tt").textContent=x.tit.textContent; tip.hidden=false;
+          const r=svg.getBoundingClientRect(),w=svg.parentNode.getBoundingClientRect(),k=r.width/(x1-x0);
+          tip.style.left=Math.max(4,Math.min(w.width-tip.offsetWidth-4,(G.x+px-x0)*k+r.left-w.left-tip.offsetWidth/2))+"px";
+          tip.style.top=Math.max(4,(G.y+py-y0)*k+r.top-w.top-tip.offsetHeight-14)+"px";
+        });
+        c.addEventListener("pointerleave",()=>tip.hidden=true);
+        c.addEventListener("click",ev=>{ev.stopPropagation();f.st="";f.lv="";f.a="";f.p="";q.value="";lim=1e9;marca();aplica();
+          x.li.scrollIntoView({behavior:"smooth",block:"center"});x.li.classList.remove("flash");void x.li.offsetWidth;x.li.classList.add("flash")});
+      });
+    });
+    // legenda das cores das bolinhas
+    const leg=sec.querySelector(".or-gcores")||sec.querySelector(".or-graf").insertBefore(document.createElement("div"),sec.querySelector(".or-gleg"));
+    leg.className="or-gcores";
+    leg.innerHTML=[...new Set(alunos.map(x=>x[outra]))].map(k=>`<span><i style="background:${cor(k==="outros"&&outra==="a"?"outrosA":k)}"></i>${nomeDe(outra,k).replace(/\s*\d+$/,"")}</span>`).join("")
+      +`<span><i class="and"></i>${pt()?"em andamento":"in progress"}</span>`;
+  }
+  sec.querySelectorAll(".or-gmode button").forEach(b=>b.onclick=()=>{modo=b.dataset.g;sec.querySelectorAll(".or-gmode button").forEach(x=>x.classList.toggle("on",x===b));desenha()});
+  document.addEventListener("fz-lang",desenha);
+  desenha();
 })();

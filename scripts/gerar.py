@@ -244,14 +244,15 @@ def html_premios(premios):
 
 def html_orientacoes(L):
     c, a, b = L["conc"], L["and"], L["bancas"]
-    cards = [(c["mestrado"], "mestrados concluídos", "MSc completed"),
-             (c["iniciacao_cientifica"], "iniciações científicas", "undergrad research"),
-             (c["tcc"], "TCCs", "BSc theses"),
-             (c["especializacao"], "especializações", "specializations")]
+    cards = [(c["mestrado"], "mestrado", "mestrados concluídos", "MSc completed"),
+             (c["iniciacao_cientifica"], "iniciacao_cientifica", "iniciações científicas", "undergrad research"),
+             (c["tcc"], "tcc", "TCCs", "BSc theses"),
+             (c["especializacao"], "especializacao", "especializações", "specializations")]
     h = '<div class="sup reveal">\n'
-    for n, pt, en in cards:
-        h += f'      <div><b>{n}</b>{bi(pt, en)}</div>\n'
-    h += f'      <div class="now"><b>{a["doutorado"]} + {a["mestrado"]}</b>{bi("doutorados + mestrados em andamento", "PhD + MSc in progress")}</div>\n    </div>\n'
+    for n, lv, pt, en in cards:
+        h += f'      <button type="button" data-st="conc" data-lv="{lv}"><b>{n}</b>{bi(pt, en)}<i>{bi("ver alunos e trabalhos ↓", "see students & theses ↓")}</i></button>\n'
+    h += (f'      <button type="button" class="now" data-st="and" data-lv=""><b>{a["doutorado"]} + {a["mestrado"]}</b>'
+          f'{bi("doutorados + mestrados em andamento", "PhD + MSc in progress")}<i>{bi("ver alunos e trabalhos ↓", "see students & theses ↓")}</i></button>\n    </div>\n')
     partes_pt, partes_en = [], []
     for k, pt, en in [("mestrado", "de mestrado", "MSc"), ("doutorado", "de doutorado", "PhD"), ("graduacao", "de graduação", "BSc"),
                       ("titular", "de professor titular", "full-professor"), ("livre_docencia", "de livre-docência", "habilitation (livre-docência)")]:
@@ -265,27 +266,69 @@ def html_orientacoes(L):
     return h + "    "
 
 
+AREAS_OR = [  # (chave, pt, en, regex no título normalizado) — a 1ª que casar vence
+    ("saude", "Saúde e imagens médicas", "Health & medical imaging",
+     r"retin|oncolog|celul|tecido|polipo|ressonancia|tubulo|diagnost|tea |medicament|biomecan|pseudocoma|ocular|medicina"),
+    ("edu", "Educação e avaliação automática", "Education & automated assessment",
+     r"mctest|multipla escolha|correcao|prova|quest|aluno|ensino|moodle|didatic|avaliacoes em papel"),
+    ("robo", "Robótica e veículos autônomos", "Robotics & autonomous vehicles",
+     r"veiculo|robo|autonom|solda"),
+    ("ia", "Visão computacional e IA", "Computer vision & AI",
+     r"neura|deep|aprendizado|visao computacional|reconhecimento|deteccao|linguagem natural|semantica distribucional|layoutlm|gesto|anomalia|caracteres|figuras"),
+    ("img", "Processamento de imagens", "Image processing",
+     r"imag|segmentac|cuda|gpu|grafo|video|ruido|codigo de barras|sensoriamento|jai|lista de compra"),
+    ("soft", "Engenharia de software e sistemas", "Software engineering & systems",
+     r"software|requisit|banco de dados|xml|mda|sistema|web|e business|aplicativo|empacotamento|projetos|interface|steiner|dados pessoais|supervisorios"),
+]
+
+
+def area_or(o):
+    t = norm(o["titulo"]) + " "
+    if not o["titulo"] or t.strip() == "a definir":
+        return "def"
+    return next((k for k, _, _, rx in AREAS_OR if re.search(rx, t)), "outros")
+
+
 def html_lista_orientacoes(lista):
     rot = {k: (pt, en) for _, k, pt, en in NIVEIS}
-    def item(o, cls):
-        tit = esc(o["titulo"]) if o["titulo"] and o["titulo"].lower() != "a definir" else bi("Tema em definição", "Topic being defined")
-        extra = " · ".join(x for x in (o["inst"] if o["inst"] != "UFABC" else "", o["agencia"]) if x)
-        return (f'      <li class="{cls} lv-{o["nivel"]}" data-lv="{o["nivel"]}"><span class="lv">{bi(*rot[o["nivel"]])}</span>'
-                f'<span class="yr">{o["ano"] or ""}</span><b>{esc(o["nome"].replace(";", ","))}</b><span class="tt">{tit}</span>'
-                + (f'<small>{esc(extra)}</small>' if extra else "") + "</li>\n")
     ordem = {k: i for i, (_, k, _, _) in enumerate(NIVEIS)}
-    andam = sorted([o for o in lista if o["estado"] == "and"], key=lambda o: (ordem[o["nivel"]], -o["ano"], o["nome"]))
-    conc = sorted([o for o in lista if o["estado"] == "conc"], key=lambda o: (-o["ano"], ordem[o["nivel"]], o["nome"]))
-    h = f'\n    <h3 class="or-h">{bi("🌱 Em andamento", "🌱 In progress")} <em>{len(andam)}</em></h3>\n    <ul class="or-now">\n'
-    h += "".join(item(o, "reveal") for o in andam) + "    </ul>\n"
-    h += f'    <h3 class="or-h">{bi("🎓 Concluídas", "🎓 Completed")} <em>{len(conc)}</em></h3>\n    <div class="or-f" role="group">'
-    h += f'<button data-lv="" class="on">{bi("Todas", "All")} <em>{len(conc)}</em></button>'
+    itens = sorted(lista, key=lambda o: (o["estado"] != "and", -o["ano"], ordem[o["nivel"]], o["nome"]))
+    def periodo(a):
+        return "p2020" if a >= 2020 else "p2010" if a >= 2010 else "p2000"
+    def card(o):
+        tit = esc(o["titulo"]) if o["titulo"] and o["titulo"].lower() != "a definir" else bi("Tema em definição", "Topic being defined")
+        extra = " · ".join(dict.fromkeys(x for x in (o["inst"] if o["inst"] != "UFABC" else "", o["agencia"]) if x))
+        busca = norm(o["nome"] + " " + o["titulo"])
+        now = f'<span class="oc-now">{bi("em andamento", "in progress")}</span>' if o["estado"] == "and" else ""
+        return (f'      <li class="oc lv-{o["nivel"]}" data-st="{o["estado"]}" data-lv="{o["nivel"]}" data-p="{periodo(o["ano"])}" data-a="{area_or(o)}" data-q="{busca}">'
+                f'<div class="oc-top"><span class="lv">{bi(*rot[o["nivel"]])}</span>{now}<span class="oc-yr">{o["ano"] or ""}</span></div>'
+                f'<b>{esc(o["nome"].replace(";", ","))}</b><p>{tit}</p>' + (f'<small>{esc(extra)}</small>' if extra else "") + "</li>\n")
+    n = lambda f: sum(1 for o in lista if f(o))
+    btn = lambda grp, val, pt, en, k, on="": f'<button data-{grp}="{val}" class="{on}">{bi(pt, en)} <em>{k}</em></button>'
+    h = ('\n    <div class="or-graf reveal"><div class="or-seg or-gmode" role="group"><button data-g="a" class="on">'
+         + bi("🧭 Por área", "🧭 By area") + '</button><button data-g="lv">' + bi("🎓 Por tipo", "🎓 By type") + '</button></div>'
+         '<svg role="img" aria-label="Orientações por área"></svg><div class="rd-tip" hidden></div>'
+         f'<p class="or-gleg">{bi("Cada bolinha é um aluno. Toque num grupo para filtrar a lista, ou num aluno para ver o trabalho.", "Each dot is a student. Tap a group to filter the list, or a student to see the thesis.")}</p></div>\n')
+    h += '    <div class="or-tools">\n'
+    h += '      <input type="search" class="or-q" placeholder="🔎 Nome ou tema… / name or topic…" aria-label="Buscar">\n'
+    h += '      <div class="or-seg" role="group">' + btn("st", "", "Todas", "All", len(lista), "on") + \
+         btn("st", "and", "🌱 Em andamento", "🌱 In progress", n(lambda o: o["estado"] == "and")) + \
+         btn("st", "conc", "🎓 Concluídas", "🎓 Completed", n(lambda o: o["estado"] == "conc")) + '</div>\n'
+    h += '      <div class="or-chips" role="group">'
     for _, k, pt, en in NIVEIS:
-        n = sum(1 for o in conc if o["nivel"] == k)
-        if n:
-            h += f'<button data-lv="{k}">{bi(pt, en)} <em>{n}</em></button>'
-    h += '</div>\n    <ol class="or-done curto">\n' + "".join(item(o, "") for o in conc) + "    </ol>\n"
-    h += f'    <p class="or-more"><button class="btn ghost sm" type="button">{bi("Ver todas ↓", "Show all ↓")}</button></p>\n    '
+        if n(lambda o: o["nivel"] == k):
+            h += f'<button data-lv="{k}" class="lv-{k}"><i></i>{bi(pt, en)} <em>{n(lambda o: o["nivel"] == k)}</em></button>'
+    h += '</div>\n      <div class="or-chips per" role="group">'
+    for val, pt, f in (("p2020", "2020 –", lambda a: a >= 2020), ("p2010", "2010 – 2019", lambda a: 2010 <= a < 2020), ("p2000", "2004 – 2009", lambda a: a < 2010)):
+        h += f'<button data-p="{val}">{pt} <em>{n(lambda o: f(o["ano"]))}</em></button>'
+    h += '</div>\n      <div class="or-chips ar" role="group">'
+    nomes = [(k, pt, en) for k, pt, en, _ in AREAS_OR] + [("outros", "Outros temas", "Other topics"), ("def", "Tema em definição", "Topic being defined")]
+    for k, pt, en in nomes:
+        if n(lambda o: area_or(o) == k):
+            h += f'<button data-a="{k}" class="ar-{k}"><i></i>{bi(pt, en)} <em>{n(lambda o: area_or(o) == k)}</em></button>'
+    h += '</div>\n    </div>\n'
+    h += '    <p class="or-count"></p>\n    <ul class="oc-grid">\n' + "".join(card(o) for o in itens) + '    </ul>\n'
+    h += f'    <p class="or-more"><button class="btn ghost sm" type="button"></button></p>\n    '
     return h
 
 
@@ -401,6 +444,16 @@ def rede():
     return out
 
 
+def versiona(doc):
+    """?v=<hash do conteúdo> em CSS/JS: o navegador baixa de novo só quando o arquivo muda."""
+    import hashlib
+    def v(m):
+        caminho = os.path.join(RAIZ, m.group(2))
+        h = hashlib.md5(open(caminho, "rb").read()).hexdigest()[:8] if os.path.exists(caminho) else "0"
+        return f'{m.group(1)}{m.group(2)}?v={h}"'
+    return re.sub(r'((?:href|src)=")(assets/(?:css|js)/[a-z-]+\.(?:css|js))(?:\?v=[^"]*)?"', v, doc)
+
+
 # ------------------------------------------------------------------ principal
 def main():
     args = sys.argv[1:]
@@ -495,6 +548,7 @@ def main():
     rod = rod.replace("</span></small>", f" Page updated on {hoje:%Y-%m-%d}.</span></small>") if rod.endswith("</span></small>") else rod
     doc = troca(doc, "rodape", rod)
 
+    doc = versiona(doc)
     with open(INDEX, "w", encoding="utf-8") as f:
         f.write(doc)
     print("Atualizado:", ", ".join(resumo) or "nada")
