@@ -4,7 +4,7 @@
 
   // language
   const langBtn=$("#langBtn");
-  if(langBtn) langBtn.onclick=()=>{root.lang=isPT()?"en":"pt-BR";try{localStorage.setItem("fz-lang",root.lang)}catch(e){}; renderPubs&&renderPubs();};
+  if(langBtn) langBtn.onclick=()=>{root.lang=isPT()?"en":"pt-BR";try{localStorage.setItem("fz-lang",root.lang)}catch(e){}; renderPubs&&renderPubs();document.dispatchEvent(new Event("fz-lang"));};
   // theme
   const themeBtn=$("#themeBtn");
   const setIcon=()=>{if(themeBtn)themeBtn.textContent=root.dataset.theme==="dark"?"☀️":"🌙"};
@@ -25,9 +25,9 @@
     const t0=performance.now(); const step=t=>{const k=Math.min(1,(t-t0)/1400); el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+(k===1?plus:""); if(k<1)requestAnimationFrame(step)}; requestAnimationFrame(step)};
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return; const el=e.target; el.classList.add("in");
       el.querySelectorAll("[data-count]").forEach(count);
-      if(el.id==="bars") el.querySelectorAll("i[data-n]").forEach(i=>i.style.width=(i.dataset.n/40*100)+"%");
+      if(el.id==="bars") el.querySelectorAll("i[data-n]").forEach(i=>i.style.width=(i.dataset.n/(i.dataset.max||40)*100)+"%");
       io.unobserve(el)}),{threshold:.15});
-  if(reduce){$$(".reveal").forEach(el=>el.classList.add("in"));$$("[data-count]").forEach(count);$$("i[data-n]").forEach(i=>i.style.width=(i.dataset.n/40*100)+"%")}
+  if(reduce){$$(".reveal").forEach(el=>el.classList.add("in"));$$("[data-count]").forEach(count);$$("i[data-n]").forEach(i=>i.style.width=(i.dataset.n/(i.dataset.max||40)*100)+"%")}
   else $$(".reveal").forEach(el=>io.observe(el));
 
   const flow=$$("#flow li");

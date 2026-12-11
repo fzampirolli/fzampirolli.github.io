@@ -1,14 +1,5 @@
-// Generated from OpenAlex (ORCID 0000-0002-7707-1793), 2026-12-11.
+// Gerado por scripts/gerar.py a partir do OpenAlex (ORCID 0000-0002-7707-1793) em 2026-12-11.
 window.PUBS=[
-{
-"y": 2026,
-"t": "Adaptive Testing for programming logic skills assessment",
-"a": "Lucas Montagnani Calil Elias, Francisco de Assis Zampirolli",
-"v": "Revista Sítio Novo",
-"d": "10.47236/2594-7036.2026.v10.1905",
-"k": "edu",
-"s": false
-},
 {
 "y": 2026,
 "t": "Intelligent Feedback for Individualized Introductory Programming Exercises",
@@ -19,20 +10,20 @@ window.PUBS=[
 "s": true
 },
 {
-"y": 2025,
-"t": "Design Framework for Human-Robot Interaction: A Gesture-Based Safety Interaction Design for an Industrial Case",
-"a": "Henrique Werneck, Francisco de Assis Zampirolli, Luiz Antonio Celiberto Junior",
-"v": "IEEE International Conference on Industry Applications",
-"d": "10.1109/induscon66435.2025.11241245",
-"k": "vis",
+"y": 2026,
+"t": "Adaptive Testing for programming logic skills assessment",
+"a": "Lucas Montagnani Calil Elias, Francisco de Assis Zampirolli",
+"v": "Revista Sítio Novo",
+"d": "10.47236/2594-7036.2026.v10.1905",
+"k": "edu",
 "s": false
 },
 {
 "y": 2025,
-"t": "Experimental Validation of a Geometric Controller for Heavy-Duty Autonomous Vehicles",
-"a": "Gabriel Araujo Zucchi, Leopoldo Rideki Yoshioka, Edson Caoru Kitani, Luiz Antonio Celiberto Junior, Francisco de Assis Zampirolli, Ugo Ibusuki",
-"v": "IEEE International Conference on Industry Applications",
-"d": "10.1109/induscon66435.2025.11241469",
+"t": "Deep Learning-Based Instance Segmentation for Enhanced Navigation of Agricultural Vehicles",
+"a": "Renato de Avila Lopes, Marcus de Carvalho, Edson Caoru Kitani, Francisco de Assis Zampirolli, Leopoldo Rideki Yoshioka, Luiz Antonio Celiberto Junior, Ugo Ibusuki",
+"v": "Revista de Informática Teórica e Aplicada",
+"d": "10.22456/2175-2745.143329",
 "k": "vis",
 "s": false
 },
@@ -47,6 +38,15 @@ window.PUBS=[
 },
 {
 "y": 2025,
+"t": "Experimental Validation of a Geometric Controller for Heavy-Duty Autonomous Vehicles",
+"a": "Gabriel Araujo Zucchi, Leopoldo Rideki Yoshioka, Edson Caoru Kitani, Luiz Antonio Celiberto Junior, Francisco de Assis Zampirolli, Ugo Ibusuki",
+"v": "IEEE International Conference on Industry Applications",
+"d": "10.1109/induscon66435.2025.11241469",
+"k": "vis",
+"s": false
+},
+{
+"y": 2025,
 "t": "Teaching Hands-On Digital Image Processing with morph.py: Methods and Comprehensive Results",
 "a": "Francisco de Assis Zampirolli, João Marcelo Borovina Josko, Fernando Teubl Ferreira, Celso Setsuo Kurashima, Renato de Avila Lopes",
 "v": "Revista Brasileira de Informática na Educação",
@@ -56,10 +56,10 @@ window.PUBS=[
 },
 {
 "y": 2025,
-"t": "Deep Learning-Based Instance Segmentation for Enhanced Navigation of Agricultural Vehicles",
-"a": "Renato de Avila Lopes, Marcus de Carvalho, Edson Caoru Kitani, Francisco de Assis Zampirolli, Leopoldo Rideki Yoshioka, Luiz Antonio Celiberto Junior, Ugo Ibusuki",
-"v": "Revista de Informática Teórica e Aplicada",
-"d": "10.22456/2175-2745.143329",
+"t": "Design Framework for Human-Robot Interaction: A Gesture-Based Safety Interaction Design for an Industrial Case",
+"a": "Henrique Werneck, Francisco de Assis Zampirolli, Luiz Antonio Celiberto Junior",
+"v": "IEEE International Conference on Industry Applications",
+"d": "10.1109/induscon66435.2025.11241245",
 "k": "vis",
 "s": false
 },
@@ -92,15 +92,6 @@ window.PUBS=[
 },
 {
 "y": 2023,
-"t": "Analysis of Neoadjuvant Treatment Response in Breast Cancer Using Deep Networks",
-"a": "Kleber S. Pires, Francisco de Assis Zampirolli, Fábio Albuquerque Marchi",
-"v": "SIBGRAPI Conference on Graphics, Patterns and Images (SIBGRAPI)",
-"d": "10.1109/sibgrapi59091.2023.10347154",
-"k": "vis",
-"s": false
-},
-{
-"y": 2023,
 "t": "Automated Correction for Trace Tables in a CS1 Course",
 "a": "Fernando Teubl Ferreira, Francisco de Assis Zampirolli",
 "v": "Anais do Simpósio Brasileiro de Informática na Educação",
@@ -127,6 +118,15 @@ window.PUBS=[
 "s": false
 },
 {
+"y": 2023,
+"t": "Analysis of Neoadjuvant Treatment Response in Breast Cancer Using Deep Networks",
+"a": "Kleber S. Pires, Francisco de Assis Zampirolli, Fábio Albuquerque Marchi",
+"v": "SIBGRAPI Conference on Graphics, Patterns and Images (SIBGRAPI)",
+"d": "10.1109/sibgrapi59091.2023.10347154",
+"k": "vis",
+"s": false
+},
+{
 "y": 2022,
 "t": "Effects of Music Listening upon online CS Students",
 "a": "João Marcelo Borovina Josko, Francisco de Assis Zampirolli",
@@ -146,11 +146,29 @@ window.PUBS=[
 },
 {
 "y": 2021,
-"t": "Framework for automatic segmentation of breast cancer using lightweight convolutional neural networks",
-"a": "Kleber S. Pires, Francisco de Assis Zampirolli",
-"v": "International Symposium on Medical Information Processing and Analysis (SIPAIM)",
-"d": "10.1117/12.2604584",
-"k": "vis",
+"t": "An experience of automated assessment in a large‐scale introduction programming course",
+"a": "Francisco de Assis Zampirolli, João Marcelo Borovina Josko, Mirtha Lina Fernández Venero, Guiou Kobayashi, Francisco J. Fraga, Denise Goya, Heitor Rodrigues Savegnago",
+"v": "Computer Applications in Engineering Education",
+"d": "10.1002/cae.22385",
+"k": "edu",
+"s": true
+},
+{
+"y": 2021,
+"t": "Automated assessment of parametric programming in a large-scale course",
+"a": "Francisco de Assis Zampirolli, Cristiane M. Sato, Heitor Rodrigues Savegnago, Valério Ramos Batista, Guiou Kobayashi",
+"v": "Latin American Conference on Learning Technologies (LACLO)",
+"d": "10.1109/laclo54177.2021.00079",
+"k": "edu",
+"s": false
+},
+{
+"y": 2021,
+"t": "Facilitating the Generation of Parametric Questions and their export to Moodle",
+"a": "Francisco de Assis Zampirolli, Valério Ramos Batista, Edson P. Pimentel, Juliana Cristina Braga",
+"v": "IEEE Frontiers in Education Conference (FIE)",
+"d": "10.1109/fie49875.2021.9637055",
+"k": "edu",
 "s": false
 },
 {
@@ -164,10 +182,10 @@ window.PUBS=[
 },
 {
 "y": 2021,
-"t": "Facilitating the Generation of Parametric Questions and their export to Moodle",
-"a": "Francisco de Assis Zampirolli, Valério Ramos Batista, Edson P. Pimentel, Juliana Cristina Braga",
-"v": "IEEE Frontiers in Education Conference (FIE)",
-"d": "10.1109/fie49875.2021.9637055",
+"t": "MakeTests: Generate and Correct Individualized Questions with Many Styles",
+"a": "Fernando Teubl Ferreira, Valério Ramos Batista, Francisco de Assis Zampirolli",
+"v": "International Conference on Computer Supported Education",
+"d": "10.5220/0010337902450253",
 "k": "edu",
 "s": false
 },
@@ -191,42 +209,6 @@ window.PUBS=[
 },
 {
 "y": 2021,
-"t": "Interactive ENEM: exams with statistics and free access",
-"a": "Francisco de Assis Zampirolli, Irineu Antunes Júnior, Leonardo José Steil, Leandro Teodoro Júnior",
-"v": "Latin American Conference on Learning Technologies (LACLO)",
-"d": "10.1109/laclo54177.2021.00078",
-"k": "edu",
-"s": false
-},
-{
-"y": 2021,
-"t": "Automated assessment of parametric programming in a large-scale course",
-"a": "Francisco de Assis Zampirolli, Cristiane M. Sato, Heitor Rodrigues Savegnago, Valério Ramos Batista, Guiou Kobayashi",
-"v": "Latin American Conference on Learning Technologies (LACLO)",
-"d": "10.1109/laclo54177.2021.00079",
-"k": "edu",
-"s": false
-},
-{
-"y": 2021,
-"t": "An experience of automated assessment in a large‐scale introduction programming course",
-"a": "Francisco de Assis Zampirolli, João Marcelo Borovina Josko, Mirtha Lina Fernández Venero, Guiou Kobayashi, Francisco J. Fraga, Denise Goya, Heitor Rodrigues Savegnago",
-"v": "Computer Applications in Engineering Education",
-"d": "10.1002/cae.22385",
-"k": "edu",
-"s": true
-},
-{
-"y": 2021,
-"t": "MakeTests: Generate and Correct Individualized Questions with Many Styles",
-"a": "Fernando Teubl Ferreira, Valério Ramos Batista, Francisco de Assis Zampirolli",
-"v": "International Conference on Computer Supported Education",
-"d": "10.5220/0010337902450253",
-"k": "edu",
-"s": false
-},
-{
-"y": 2021,
 "t": "Automated Assessment with Multiple-choice Questions using Weighted Answers",
 "a": "Francisco de Assis Zampirolli, Valério Ramos Batista, Carla Lopes Rodriguez, Rafaela Vilela da Rocha, Denise Goya",
 "v": "International Conference on Computer Supported Education",
@@ -235,11 +217,20 @@ window.PUBS=[
 "s": false
 },
 {
-"y": 2020,
-"t": "Online assessments with parametric questions and automatic corrections: an improvement for MCTest using Google Forms and Sheets",
-"a": "Francisco de Assis Zampirolli, Valério Ramos Batista, Edson Arrazola, Irineu Antunes Júnior",
-"v": "Anais do Simpósio Brasileiro de Informática na Educação",
-"d": "10.5753/cbie.sbie.2020.51",
+"y": 2021,
+"t": "Framework for automatic segmentation of breast cancer using lightweight convolutional neural networks",
+"a": "Kleber S. Pires, Francisco de Assis Zampirolli",
+"v": "International Symposium on Medical Information Processing and Analysis (SIPAIM)",
+"d": "10.1117/12.2604584",
+"k": "vis",
+"s": false
+},
+{
+"y": 2021,
+"t": "Interactive ENEM: exams with statistics and free access",
+"a": "Francisco de Assis Zampirolli, Irineu Antunes Júnior, Leonardo José Steil, Leandro Teodoro Júnior",
+"v": "Latin American Conference on Learning Technologies (LACLO)",
+"d": "10.1109/laclo54177.2021.00078",
 "k": "edu",
 "s": false
 },
@@ -263,6 +254,15 @@ window.PUBS=[
 },
 {
 "y": 2020,
+"t": "Online assessments with parametric questions and automatic corrections: an improvement for MCTest using Google Forms and Sheets",
+"a": "Francisco de Assis Zampirolli, Valério Ramos Batista, Edson Arrazola, Irineu Antunes Júnior",
+"v": "Anais do Simpósio Brasileiro de Informática na Educação",
+"d": "10.5753/cbie.sbie.2020.51",
+"k": "edu",
+"s": false
+},
+{
+"y": 2020,
 "t": "MÉTODO BASEADO NOS REFERENCIAIS DE FORMAÇÃO DA SBC PARA REESTRUTURAÇÃO DE DESCRITIVOS DE DISCIPLINAS DE CIÊNCIA DA COMPUTAÇÃO EM CONFORMIDADE COM AS DCN DE 2016",
 "a": "Alcides Calsavara, Ana Paula Gonçalves Serra, Francisco de Assis Zampirolli, Leandro Silva Galvão de Carvalho, Miguel Jonathan, Ronaldo Celso Messias Correia",
 "v": "",
@@ -277,15 +277,6 @@ window.PUBS=[
 "v": "arXiv",
 "d": "10.48550/arxiv.2008.02398",
 "k": "vis",
-"s": false
-},
-{
-"y": 2019,
-"t": "A Generator and Corrector of Parametric Questions in Hard Copy",
-"a": "Francisco de Assis Zampirolli, Fernando Teubl Ferreira, Valério Ramos Batista",
-"v": "Advances in intelligent systems and computing",
-"d": "10.1007/978-3-030-14070-0_37",
-"k": "edu",
 "s": false
 },
 {
@@ -305,6 +296,24 @@ window.PUBS=[
 "d": "10.5220/0007672603520359",
 "k": "edu",
 "s": false
+},
+{
+"y": 2019,
+"t": "A Generator and Corrector of Parametric Questions in Hard Copy",
+"a": "Francisco de Assis Zampirolli, Fernando Teubl Ferreira, Valério Ramos Batista",
+"v": "Advances in intelligent systems and computing",
+"d": "10.1007/978-3-030-14070-0_37",
+"k": "edu",
+"s": false
+},
+{
+"y": 2018,
+"t": "Evaluation process for an introductory programming course using blended learning in engineering education",
+"a": "Francisco de Assis Zampirolli, Denise Goya, Edson P. Pimentel, Guiou Kobayashi",
+"v": "Computer Applications in Engineering Education",
+"d": "10.1002/cae.22029",
+"k": "edu",
+"s": true
 },
 {
 "y": 2018,
@@ -334,15 +343,6 @@ window.PUBS=[
 "s": false
 },
 {
-"y": 2018,
-"t": "Evaluation process for an introductory programming course using blended learning in engineering education",
-"a": "Francisco de Assis Zampirolli, Denise Goya, Edson P. Pimentel, Guiou Kobayashi",
-"v": "Computer Applications in Engineering Education",
-"d": "10.1002/cae.22029",
-"k": "edu",
-"s": true
-},
-{
 "y": 2017,
 "t": "A Fast CUDA-Based Implementation for the Euclidean Distance Transform",
 "a": "Francisco de Assis Zampirolli, Leonardo Viegas Filipe",
@@ -358,15 +358,6 @@ window.PUBS=[
 "v": "International Journal of Undergraduate Research and Creative Activities",
 "d": "10.7710/2168-0620.1083",
 "k": "vis",
-"s": false
-},
-{
-"y": 2016,
-"t": "Report of a Distance Learning course of specialization in Information Technology at a Brazilian public university",
-"a": "Guiou Kobayashi, Francisco de Assis Zampirolli, José Artur Quilici-Gonzalez",
-"v": "IEEE Frontiers in Education Conference (FIE)",
-"d": "10.1109/fie.2016.7757651",
-"k": "edu",
 "s": false
 },
 {
@@ -394,6 +385,15 @@ window.PUBS=[
 "v": "",
 "d": "10.2316/p.2016.840-021",
 "k": "vis",
+"s": false
+},
+{
+"y": 2016,
+"t": "Report of a Distance Learning course of specialization in Information Technology at a Brazilian public university",
+"a": "Guiou Kobayashi, Francisco de Assis Zampirolli, José Artur Quilici-Gonzalez",
+"v": "IEEE Frontiers in Education Conference (FIE)",
+"d": "10.1109/fie.2016.7757651",
+"k": "edu",
 "s": false
 },
 {
@@ -434,19 +434,19 @@ window.PUBS=[
 },
 {
 "y": 2010,
-"t": "Computerized Biomechanical Model Applied in Canine Larynges",
-"a": "Guilherme Alves Marques, Francisco de Assis Zampirolli, Paulo Pontes",
-"v": "Otolaryngology",
-"d": "10.1016/j.otohns.2010.06.118",
+"t": "Segmentation and Classification of Histological Images - Application of Graph Analysis and Machine Learning Methods",
+"a": "Francisco de Assis Zampirolli, Beatriz Stransky, Ana Carolina Lorena, Fa de Melo Paulon",
+"v": "SIBGRAPI Conference on Graphics, Patterns and Images (SIBGRAPI)",
+"d": "10.1109/sibgrapi.2010.51",
 "k": "vis",
 "s": false
 },
 {
 "y": 2010,
-"t": "Segmentation and Classification of Histological Images - Application of Graph Analysis and Machine Learning Methods",
-"a": "Francisco de Assis Zampirolli, Beatriz Stransky, Ana Carolina Lorena, Fa de Melo Paulon",
-"v": "SIBGRAPI Conference on Graphics, Patterns and Images (SIBGRAPI)",
-"d": "10.1109/sibgrapi.2010.51",
+"t": "Computerized Biomechanical Model Applied in Canine Larynges",
+"a": "Guilherme Alves Marques, Francisco de Assis Zampirolli, Paulo Pontes",
+"v": "Otolaryngology",
+"d": "10.1016/j.otohns.2010.06.118",
 "k": "vis",
 "s": false
 },
@@ -465,15 +465,6 @@ window.PUBS=[
 "a": "Francisco de Assis Zampirolli",
 "v": "",
 "d": "10.47749/t/unicamp.2003.286818",
-"k": "vis",
-"s": false
-},
-{
-"y": 2002,
-"t": "Morphological operators characterized by neighborhood graphs",
-"a": "Júnior Barrera, Francisco de Assis Zampirolli, Roberto Lotufo",
-"v": "Brazilian Symposium on Computer Graphics and Image Processing (SIBGRAPI)",
-"d": "10.1109/sigra.1997.625172",
 "k": "vis",
 "s": false
 },
@@ -501,6 +492,15 @@ window.PUBS=[
 "a": "Francisco de Assis Zampirolli, Roberto Lotufo",
 "v": "Brazilian Symposium on Computer Graphics and Image Processing (SIBGRAPI)",
 "d": "10.1109/sibgra.2000.883925",
+"k": "vis",
+"s": false
+},
+{
+"y": 2002,
+"t": "Morphological operators characterized by neighborhood graphs",
+"a": "Júnior Barrera, Francisco de Assis Zampirolli, Roberto Lotufo",
+"v": "Brazilian Symposium on Computer Graphics and Image Processing (SIBGRAPI)",
+"d": "10.1109/sigra.1997.625172",
 "k": "vis",
 "s": false
 },
