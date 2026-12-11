@@ -78,7 +78,7 @@
     const t=sa(q.value.trim()); let k=0, tot=0;
     itens.forEach(li=>{
       const ok=(!f.st||li.dataset.st===f.st)&&(!f.lv||li.dataset.lv===f.lv)&&(!f.p||li.dataset.p===f.p)&&(!f.a||li.dataset.a===f.a)&&(!t||li.dataset.q.includes(t));
-      if(ok) tot++;
+      if(ok){tot++; li.dataset.n=tot; let nb=li.querySelector(".oc-n"); if(!nb){nb=document.createElement("span");nb.className="oc-n";li.querySelector(".oc-top").prepend(nb)} nb.textContent=tot;}
       li.hidden=!ok||++k>lim&&ok;
       if(!ok) k--;
     });
@@ -123,9 +123,9 @@
     const chave=modo==="a"?"a":"lv", outra=modo==="a"?"lv":"a";
     const grupos=[...new Set(alunos.map(x=>x[chave]))].map(g=>({g,m:alunos.filter(x=>x[chave]===g)}))
       .sort((A,B)=>B.m.length-A.m.length);
-    const rr=9, passo=2*rr+5;
+    const rr=11, passo=2*rr+5;
     grupos.forEach((G,k)=>{   // girassol: pontos espalhados por igual dentro do círculo
-      G.m.sort((x,y)=>x[outra].localeCompare(y[outra])||(y.ano-x.ano));
+      G.m.sort((x,y)=>x.i-y.i);   // mesma ordem da lista: a bolinha k é o k-ésimo cartão ao filtrar o grupo
       G.pts=G.m.map((x,j)=>{const r=passo*.62*Math.sqrt(j+.5),t=j*2.39996;return [r*Math.cos(t),r*Math.sin(t)]});
       G.R=passo*.62*Math.sqrt(G.m.length)+rr+16;
     });
@@ -150,8 +150,9 @@
       G.m.forEach((x,j)=>{
         const [px,py]=G.pts[j];
         const c=el("circle",{cx:G.x+px,cy:G.y+py,r:x.lv==="doutorado"?rr+3:x.lv==="mestrado"?rr+1.5:rr,class:"og-n"+(x.st==="and"?" and":""),style:`--c:${cor(x[outra]==="outros"&&outra==="a"?"outrosA":x[outra])}`});
+        const nt=el("text",{x:G.x+px,y:G.y+py,dy:".35em","text-anchor":"middle",class:"og-num"});nt.textContent=j+1;
         c.addEventListener("pointerenter",()=>{
-          tip.innerHTML=`<b>${x.nome}</b><span>${nomeDe("lv",x.lv).replace(/\s*\d+$/,"")} · ${x.ano}${x.st==="and"?(pt()?" · em andamento":" · in progress"):""}</span><span class="tt"></span>`;
+          tip.innerHTML=`<b>${j+1}. ${x.nome}</b><span>${nomeDe("lv",x.lv).replace(/\s*\d+$/,"")} · ${x.ano}${x.st==="and"?(pt()?" · em andamento":" · in progress"):""}</span><span class="tt"></span>`;
           tip.querySelector(".tt").textContent=x.tit.textContent; tip.hidden=false;
           const r=svg.getBoundingClientRect(),w=svg.parentNode.getBoundingClientRect(),k=r.width/(x1-x0);
           tip.style.left=Math.max(4,Math.min(w.width-tip.offsetWidth-4,(G.x+px-x0)*k+r.left-w.left-tip.offsetWidth/2))+"px";

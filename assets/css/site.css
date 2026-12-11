@@ -388,3 +388,5 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0;letter-sp
 .or-graf .rd-tip span{display:block;font-size:.8rem;opacity:.85}
 .oc.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--lvc),var(--shadow)}100%{box-shadow:var(--shadow)}}
+.og-num{font:700 10px Outfit;fill:#2b2452;pointer-events:none}
+.oc-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--lvc);color:#2b2452;font:800 .8rem Outfit}
