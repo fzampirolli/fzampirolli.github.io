@@ -10,7 +10,7 @@
   const iniciais = n => n.replace(/\./g, " ").split(/\s+/).filter(Boolean).filter(w => !/^(de|da|do|dos|das|e)$/i.test(w)).map(w => w[0]).slice(0, 2).join("").toUpperCase();
 
   // paleta pastel (comunidades e tipos)
-  const COR = ["#a99bf5", "#f29cc4", "#f6b17f", "#7fd1ae", "#8fb8f2", "#f2cf6b"], CINZA = "#cfcbe0";
+  const COR = ["#8e96c8", "#c9909f", "#d4a57e", "#8fbaa0", "#8eaacb", "#d6bd72"], CINZA = "#cdcdd4";
   const NCOR = 99;
   // área de cada comunidade, deduzida das palavras mais frequentes nos títulos (a 1ª regra que casar vence)
   const AREAS = [
@@ -29,7 +29,7 @@
   ];
   const semAc = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const area = c => { const t = semAc(c.temas.join(" ")); const a = AREAS.find(([re]) => re.test(t)); return a ? T(a[1], a[2]) : c.temas.slice(0, 2).join(" · "); };
-  const TIPO = { vcad: ["#8fb8f2", "Docentes do VCAD", "VCAD faculty"], aluno: ["#7fd1ae", "Orientandos", "Students supervised"], ext: ["#f29cc4", "Outros coautores", "Other coauthors"] };
+  const TIPO = { vcad: ["#8eaacb", "Docentes do VCAD", "VCAD faculty"], aluno: ["#8fbaa0", "Orientandos", "Students supervised"], ext: ["#c9909f", "Outros coautores", "Other coauthors"] };
   const W = 900, H = 600, CX = W / 2, CY = H / 2, EX = 1.5, EY = 1;
   const nos = R.nos.map((t, i) => ({ ...t, i }));
   const cmax = Math.max(...nos.map(n => n.c));

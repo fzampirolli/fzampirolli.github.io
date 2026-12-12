@@ -112,9 +112,9 @@
   const NS="http://www.w3.org/2000/svg";
   const txt=(el,s)=>el.querySelector(s)?el.querySelector(s).cloneNode(true):null;
   const nomeDe=(lista,k)=>{const b=sec.querySelector(`.or-tools button[data-${lista}="${k}"]`);return b?[...b.querySelectorAll(pt()?".pt":".en")].map(x=>x.textContent).join(""):k};
-  const COR={doutorado:"#a99bf5",mestrado:"#f29cc4",tcc:"#f6b17f",iniciacao_cientifica:"#7fd1ae",especializacao:"#8fb8f2",outros:"#f2cf6b",
-             edu:"#a99bf5",saude:"#f29cc4",robo:"#f6b17f",ia:"#8fb8f2",img:"#7fd1ae",soft:"#f2cf6b",def:"#cfcbe0",outrosA:"#cfcbe0"};
-  const cor=k=>COR[k]||"#cfcbe0";
+  const COR={doutorado:"#8e96c8",mestrado:"#c9909f",tcc:"#d4a57e",iniciacao_cientifica:"#8fbaa0",especializacao:"#8eaacb",outros:"#d6bd72",
+             edu:"#8e96c8",saude:"#c9909f",robo:"#d4a57e",ia:"#8eaacb",img:"#8fbaa0",soft:"#d6bd72",def:"#cdcdd4",outrosA:"#cdcdd4"};
+  const cor=k=>COR[k]||"#cdcdd4";
   const alunos=itens.map((li,i)=>({i,li,a:li.dataset.a,lv:li.dataset.lv,st:li.dataset.st,
     nome:li.querySelector("b").textContent,tit:li.querySelector("p"),ano:li.querySelector(".oc-yr").textContent}));
   let modo=location.search.includes("og=lv")?"lv":"a";
