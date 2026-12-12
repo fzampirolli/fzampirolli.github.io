@@ -33,8 +33,6 @@ LATTES_ID = "4127260763254001"
 SCHOLAR = "9jboxEoAAAAJ"
 SIAPE = "1600876"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
-MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def log(*a):
@@ -513,7 +511,6 @@ def main():
     args = sys.argv[1:]
     rtf = args[args.index("--rtf") + 1] if "--rtf" in args else None
     doc = orig = open(INDEX, encoding="utf-8").read()
-    hoje = date.today()
     resumo = []
 
     # números atuais (mantidos se a fonte falhar)
@@ -595,10 +592,8 @@ def main():
         log("FALHOU, mantendo a atual:", e)
 
     print("Google Scholar…")
-    fonte_cit = None
     try:
         cur["cit"], cur["h"] = scholar()
-        fonte_cit = hoje
         log(f"{cur['cit']} citações, h-index {cur['h']}")
         resumo.append("Scholar")
     except Exception as e:
@@ -611,17 +606,9 @@ def main():
       <a class="stat" href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape={SIAPE}" target="_blank" rel="noopener" title="SIGAA"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}<i class="src">SIGAA ↗</i></a>
       <a class="stat" href="http://lattes.cnpq.br/{LATTES_ID}" target="_blank" rel="noopener" title="Lattes"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}<i class="src">Lattes ↗</i></a>""")
 
-    if versiona(doc) == orig:          # nada mudou (nem pubs.js/rede.js, que entram pelo ?v=): não mexe na data
+    if versiona(doc) == orig:          # nada mudou (nem pubs.js/rede.js, que entram pelo ?v=)
         print("Nada mudou.")
         return
-    rod = trecho(doc, "rodape")
-    if fonte_cit:
-        rod = re.sub(r"Dados de citação do Google Scholar, [a-z]{3}/\d{4}", f"Dados de citação do Google Scholar, {MESES[hoje.month-1]}/{hoje.year}", rod)
-        rod = re.sub(r"Citation data from Google Scholar, [A-Z][a-z]{2} \d{4}", f"Citation data from Google Scholar, {MONTHS[hoje.month-1]} {hoje.year}", rod)
-    rod = re.sub(r" Página atualizada em [\d/]+\.| Page updated on [\d-]+\.", "", rod)
-    rod = rod.replace("</span><span class=\"en\">", f" Página atualizada em {hoje:%d/%m/%Y}.</span><span class=\"en\">", 1)
-    rod = rod.replace("</span></small>", f" Page updated on {hoje:%Y-%m-%d}.</span></small>") if rod.endswith("</span></small>") else rod
-    doc = troca(doc, "rodape", rod)
 
     doc = versiona(doc)
     with open(INDEX, "w", encoding="utf-8") as f:
