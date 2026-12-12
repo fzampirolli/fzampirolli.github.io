@@ -482,3 +482,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-opt
 .quads{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .quads li{display:inline-flex;align-items:baseline;gap:4px;padding:4px 10px;border-radius:8px;background:var(--p-violet);font:500 .9rem var(--serif);color:var(--ink)}
 .quads small{font:600 .68rem Inter;color:var(--accent);letter-spacing:.04em}
+/* rodapé: atualização automática */
+.auto-upd{position:relative;display:flex;width:max-content;max-width:100%;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:0 auto 18px;padding:6px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:.82rem;color:var(--ink2);cursor:help;outline:none}
+.auto-upd:focus-visible{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.auto-upd .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.auto-upd .when a{color:var(--ink2);text-decoration:underline dotted;text-underline-offset:3px}
+.auto-upd .tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,6px);width:min(400px,86vw);padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:.82rem;line-height:1.5;text-align:left;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s;z-index:5;cursor:default}
+.auto-upd .tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink)}
+.auto-upd .tip b{color:inherit}
+.auto-upd .tip > span > b:first-child{display:block;font:600 .95rem var(--serif);margin-bottom:4px}
+.auto-upd:hover .tip,.auto-upd:focus .tip,.auto-upd:focus-within .tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.foot .inst{color:var(--ink2)}
+.foot .inst a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;transition:color .2s,text-decoration-color .2s}
+.foot .inst a:hover{color:var(--accent);text-decoration-color:currentColor}

@@ -173,3 +173,16 @@
   document.addEventListener("fz-lang",desenha);
   desenha();
 })();
+
+/* rodapé: data da última execução do robô de atualização (GitHub Actions) */
+(()=>{
+  const el=document.getElementById("autoUpd"); if(!el) return;
+  const url="https://api.github.com/repos/fzampirolli/fzampirolli.github.io/actions/workflows/atualizar.yml/runs?per_page=1&status=success";
+  fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+    const run=(j.workflow_runs||[])[0]; if(!run) return;
+    const d=new Date(run.updated_at), dias=Math.floor((Date.now()-d)/864e5);
+    const pt=d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"}), en=d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+    const ha=dias<1?["hoje","today"]:dias<2?["ontem","yesterday"]:[`há ${dias} dias`,`${dias} days ago`];
+    el.querySelector(".when").innerHTML=` · <a href="${run.html_url}" target="_blank" rel="noopener"><span class="pt">última em ${pt} (${ha[0]})</span><span class="en">last run ${en} (${ha[1]})</span></a>`;
+  }).catch(()=>{});
+})();

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("fz-theme");if(t)document.documentElement.dataset.theme=t;var l=localStorage.getItem("fz-lang")||((navigator.language||"pt").toLowerCase().startsWith("pt")?"pt-BR":"en");document.documentElement.lang=l}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=9ef39726">
+<link rel="stylesheet" href="assets/css/site.css?v=2972ec3e">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Francisco de Assis Zampirolli","jobTitle":"Full Professor","affiliation":{"@type":"CollegeOrUniversity","name":"Universidade Federal do ABC (UFABC)"},"url":"https://fzampirolli.github.io/","image":"https://fzampirolli.github.io/assets/img/francisco.webp","sameAs":["https://orcid.org/0000-0002-7707-1793","https://scholar.google.com/citations?user=9jboxEoAAAAJ","http://lattes.cnpq.br/4127260763254001","https://dblp.org/pid/73/4494.html","https://github.com/fzampirolli","https://www.linkedin.com/in/francisco-zampirolli-07195515/","https://www.researchgate.net/profile/Francisco-Zampirolli"]}
 </script>
@@ -393,7 +393,7 @@
 <!-- CONTACT -->
 <section class="foot" id="contato">
   <div class="wrap">
-    <p style="color:var(--ink2)"><span class="pt">UFABC · Centro de Matemática, Computação e Cognição · Santo André, SP</span><span class="en">UFABC · Center for Mathematics, Computing and Cognition · Santo André, Brazil</span></p>
+    <p class="inst"><span class="pt"><a href="https://www.ufabc.edu.br/">UFABC</a> · <a href="https://cmcc.ufabc.edu.br/">Centro de Matemática, Computação e Cognição</a> · Santo André, SP</span><span class="en"><a href="https://www.ufabc.edu.br/">UFABC</a> · <a href="https://cmcc.ufabc.edu.br/">Center for Mathematics, Computing and Cognition</a> · Santo André, Brazil</span></p>
     <div class="links">
       <a href="mailto:fzampirolli@ufabc.edu.br">✉️ E-mail</a>
       <a href="https://scholar.google.com/citations?user=9jboxEoAAAAJ">🎓 Google Scholar</a>
@@ -409,6 +409,13 @@
       <a href="https://vision.ufabc.edu.br/">👁️ VCAD</a>
       <a href="https://sites.google.com/site/fzampirolli/">🗂️ <span class="pt">Disciplinas</span><span class="en">Courses</span></a>
     </div>
+    <p class="auto-upd" id="autoUpd" tabindex="0" aria-describedby="autoUpdTip">
+      <span class="dot"></span><span class="pt">Atualização automática semanal</span><span class="en">Weekly automatic update</span><span class="when"></span>
+      <span class="tip" id="autoUpdTip" role="tooltip">
+        <span class="pt"><b>Como funciona</b>Toda segunda-feira, às 6h, um robô do GitHub Actions lê o currículo <b>Lattes</b> (publicações, rede de coautoria, prêmios e orientações), o <b>SIGAA</b> (turmas) e o <b>Google Scholar</b> (citações), e republica a página só se algo mudou.<br>Prêmios e orientações só são trocados por uma versão do Lattes mais nova que a atual. O Scholar costuma bloquear robôs, então as citações também são atualizadas à mão.</span>
+        <span class="en"><b>How it works</b>Every Monday at 6 a.m. (Brasília), a GitHub Actions bot reads the <b>Lattes</b> CV (publications, coauthor network, awards, supervisions), <b>SIGAA</b> (classes) and <b>Google Scholar</b> (citations), and republishes the page only if something changed.<br>Awards and supervisions are replaced only by a newer Lattes version. Scholar often blocks bots, so citations are also updated by hand.</span>
+      </span>
+    </p>
     <!--AUTO:rodape--><small><span class="pt">Formação: Matemática (UFES, 1992) · Mestrado em Matemática Aplicada (IME-USP, 1997) · Doutorado em Engenharia Elétrica (Unicamp, 2003). Dados de citação do Google Scholar, dez/2026. Página atualizada em 12/12/2026.</span><span class="en">Education: BSc Mathematics (UFES, 1992) · MSc Applied Mathematics (IME-USP, 1997) · PhD Electrical Engineering (Unicamp, 2003). Citation data from Google Scholar, Dec 2026. Page updated on 2026-12-12.</span></small><!--/AUTO:rodape-->
   </div>
 </section>
@@ -417,7 +424,7 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="assets/js/pubs.js?v=c7c15134"></script>
 <script src="assets/js/rede.js?v=f54422bd"></script>
-<script src="assets/js/site.js?v=fd3689bc"></script>
+<script src="assets/js/site.js?v=a8f0926a"></script>
 <script src="assets/js/rede-view.js?v=8b942b39"></script>
 </body>
 </html>
