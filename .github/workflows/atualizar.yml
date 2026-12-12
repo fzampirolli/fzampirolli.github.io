@@ -1,0 +1,46 @@
+# Atualização semanal dos dados do site (Lattes pela API, SIGAA, Google Scholar).
+# Roda scripts/gerar.py e, se algo mudou, faz commit e push; o GitHub Pages publica em seguida.
+# Proteção: prêmios e orientações só mudam se o Lattes enviado ao CNPq for mais novo que o do site
+# (comentário "<!-- lattes: AAAA-MM-DD -->" no index.html). Para rodar na hora: aba Actions → Run workflow.
+name: Atualizar dados
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # segundas, 6h de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install networkx
+
+      - name: Gerar dados
+        run: python3 scripts/gerar.py
+
+      - name: Publicar, se mudou
+        run: |
+          git add index.html assets/js/pubs.js assets/js/rede.js
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualização semanal automática ($(date +%d/%m/%Y)): Lattes, SIGAA e Scholar"
+          git push
