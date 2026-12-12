@@ -58,7 +58,7 @@
     for(const p of items){
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
       const local=p.d==="10.1002/cae.70132"?` · <a href="publications/2025-intelligent-feedback/">📄 ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
-      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v?" · <i>"+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:""}${local}</div>`;
+      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp?" · <i>"+(p.tp?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
     }
     list.innerHTML=html||`<p style="text-align:center;color:var(--muted)">${isPT()?"Nada encontrado 🤔":"Nothing found 🤔"}</p>`;
   };

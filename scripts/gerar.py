@@ -8,24 +8,28 @@ Fontes:
   Lattes   RTF baixado do próprio currículo (mais atual) ou, sem RTF, a API pública
            do Lattes (scripts/coletar_lattes.py, a mesma do vcad-site). A API só mostra
            o que já foi enviado ao CNPq.
-  OpenAlex lista de publicações (pelo ORCID).
+  Lattes   também a lista de publicações e a rede de coautoria (sempre pela API).
   Scholar  citações e h-index (se o Google bloquear, mantém os números atuais).
   SIGAA    disciplinas ministradas (portal público do docente).
 
 Só reescreve os trechos entre <!--AUTO:nome--> e <!--/AUTO:nome--> do index.html.
 Se uma fonte falhar, o trecho dela fica como está.
 """
-import html, json, os, re, subprocess, sys, tempfile, unicodedata, urllib.request
+import hashlib, html, json, os, re, subprocess, sys, tempfile, urllib.request
 from collections import Counter, OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import coletar_lattes as C
+import lattes_rede as LR
+from coletar_lattes import norm
 INDEX = os.path.join(RAIZ, "index.html")
 PUBS = os.path.join(RAIZ, "assets", "js", "pubs.js")
 REDE = os.path.join(RAIZ, "assets", "js", "rede.js")
 VISION = "https://vision.ufabc.edu.br"
 LATTES_ID = "4127260763254001"
-ORCID = "0000-0002-7707-1793"
 SCHOLAR = "9jboxEoAAAAJ"
 SIAPE = "1600876"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
@@ -41,11 +45,6 @@ def get(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "ignore")
-
-
-def norm(t):
-    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", " ", t).strip()
 
 
 def esc(t):
@@ -163,17 +162,23 @@ def orientacoes_rtf(linhas):
     return out
 
 
+# tipos de produção que contam como publicação (lista do site, total do topo e rede)
+TIPOS_PUB = ("artigos_periodicos", "livros_publicados", "capitulos_livros", "trabalhos_completos_congressos")
+
+
 def lattes_api():
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import coletar_lattes as C
-    tmp = tempfile.mkdtemp()
+    with tempfile.TemporaryDirectory() as tmp:
+        return _lattes_api(tmp)
+
+
+def _lattes_api(tmp):
     cv, _ = C.coletar(LATTES_ID, tmp)
-    d = {"fonte": "API", "data": cv["informacoes_pessoais"]["atualizacao_cv"], "premios": cv["premios_titulos"],
+    d = {"cv": cv, "fonte": "API", "data": cv["informacoes_pessoais"]["atualizacao_cv"], "premios": cv["premios_titulos"],
          "conc": Counter({k: len(v) for k, v in cv["orientacoes"]["concluidas"].items()}),
          "and": Counter({k: len(v) for k, v in cv["orientacoes"]["em_andamento"].items()}),
          "bancas": Counter(), "softwares": len(cv["patentes_registros"]["programas_computador"])}
     pb = cv["producao_bibliografica"]
-    d["pubs"] = sum(len(pb.get(k, [])) for k in ("artigos_periodicos", "trabalhos_completos_congressos", "livros_publicados", "capitulos_livros"))
+    d["pubs"] = sum(len(pb.get(k, [])) for k in TIPOS_PUB)
     d["lista"] = [{"estado": "conc" if est == "concluidas" else "and", "nivel": niv, "nome": o.get("orientando", ""),
                    "titulo": o.get("titulo", ""), "ano": int(o.get("ano") or 0), "inst": "", "agencia": SIGLAS.get(o.get("agencia", ""), o.get("agencia", ""))}
                   for est, grupos in cv["orientacoes"].items() for niv, lst in grupos.items() for o in lst]
@@ -354,17 +359,29 @@ def sigaa():
     s = re.sub(r"<br\s*/?>|</(div|p|li|tr|td|h\d)>", "\n", s)
     t = [l.strip() for l in html.unescape(re.sub(r"<[^>]+>", " ", s)).split("\n")]
     t = [re.sub(r"\s+", " ", l) for l in t if l.strip()]
-    sem, cont, prim = None, Counter(), {}
+    sem, cont, prim, pos = None, Counter(), {}, []
     for i, l in enumerate(t):
         if re.fullmatch(r"\d{4}\.\d", l):
             sem = l
-        elif sem and re.fullmatch(r"[A-Z]{2,4}\d{3,4}-\d{2}", l) and i + 1 < len(t):
+        elif sem and re.fullmatch(r"[A-Z]{2,4}\d{3,4}-\d{2}", l) and i + 1 < len(t):   # graduação: MCZA027-13
             nome = t[i + 1]
             cont[nome] += 1
             prim[nome] = sem
+        elif sem and re.fullmatch(r"[A-Z]{3}-\d{3}", l) and i + 1 < len(t):            # pós (PPG-CCM): CCM-312
+            n = norm(t[i + 1])
+            if "imagens" in n and "visao" in n:   # PI e VC (CCM-304, depois CCM-312)
+                pos.append(sem)
     if sum(cont.values()) < 10:
         raise RuntimeError("SIGAA: poucas turmas encontradas (a página mudou?)")
-    return cont, min(int(v[:4]) for v in prim.values()), sum(cont.values())
+    return cont, min(int(v[:4]) for v in prim.values()), sum(cont.values()), sorted(set(pos))
+
+
+def html_pos(quads):
+    """Turmas de pós de Processamento de Imagens e Visão Computacional, por quadrimestre."""
+    q = "".join(f'<li title="{s[-1]}º quadrimestre de {s[:4]}">{s[:4]}<small>Q{s[-1]}</small></li>' for s in quads)
+    return ('<div class="pos">' + bi(f"Na pós-graduação (PPG-CCM): <b>Processamento de Imagens e Visão Computacional</b>, {len(quads)} turmas:",
+                                     f"Graduate program (PPG-CCM): <b>Image Processing and Computer Vision</b>, {len(quads)} classes:")
+            + f'<ol class="quads">{q}</ol></div>')
 
 
 def html_disciplinas(cont):
@@ -382,28 +399,45 @@ EDU = re.compile(r"assess|programming|course|exam|question|moodle|student|teach|
                  r"descritivos|cs1|computação|grading|tests|distance learning|feedback|blended|music|estratégias", re.I)
 DESTAQUES = {"10.1002/cae.70132", "10.1002/cae.22385", "10.1002/cae.22029", "10.5753/rbie.2025.5009", "10.1109/hpcs.2017.123",
              "10.1109/sibgra.2002.1167137", "10.1007/s10846-018-0953-y", "10.5753/cbie.sbie.2020.1573", "10.5753/educomp.2024.237274"}
-ANO_CORRETO = {"10.1002/cae.70132": 2026}   # OpenAlex usa a data online; aqui vale o ano do volume
-IGNORAR = {"Ciência da Computação"}
 
 
-def openalex():
-    url = (f"https://api.openalex.org/works?filter=author.orcid:{ORCID}&per-page=200"
-           "&select=title,publication_year,doi,primary_location,authorships,type")
-    r = json.loads(get(url))
+MINUSC = LR.PARTICULAS | {"em", "na", "no", "of", "and", "in", "on", "for", "the", "to", "a"}
+
+
+def veiculo(v):
+    """'COMPUTER APPLICATIONS IN ENGINEERING EDUCATION' -> 'Computer Applications in Engineering Education'."""
+    v = re.sub(r"\s+", " ", v or "").strip()
+    if " " not in v or not LR.caixa_alta(v):
+        return v                                   # sigla sozinha ("INDUSCON") ou já em caixa mista
     out = []
-    for w in r["results"]:
-        t = w["title"]
-        if not t or t in IGNORAR or w.get("type") in ("software", "dataset"):
-            continue
-        doi = (w["doi"] or "").replace("https://doi.org/", "")
-        src = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
-        src = re.sub(r"^Anais do \.\.\. [^/]*/", "", src)
-        out.append(dict(y=ANO_CORRETO.get(doi, w["publication_year"]), t=t,
-                        a=", ".join(a["author"]["display_name"] for a in w["authorships"]),
-                        v=src, d=doi, k="edu" if EDU.search(t) else "vis", s=doi in DESTAQUES))
-    out.sort(key=lambda p: -p["y"])
+    for i, w in enumerate(v.split()):
+        lw = w.lower()
+        out.append(w if w.startswith("(") else lw if i and lw in MINUSC else lw[:1].upper() + lw[1:])
+    return re.sub(r"\b(Ieee|Acm|Sbc|Ufabc|Usp|Ii|Iii|Iv|Xx[ivx]*|X[ivx]*)\b", lambda m: m.group(1).upper(), " ".join(out))
+
+
+def publicacoes(cv):
+    """Periódicos, anais completos, livros e capítulos do Lattes (sem repetir o mesmo título)."""
+    pb = cv["producao_bibliografica"]
+    out, vistos = [], set()
+    for tipo in TIPOS_PUB:
+        for it in pb.get(tipo, []):
+            chave = norm(it.get("titulo"))
+            if not chave or chave in vistos:
+                continue
+            vistos.add(chave)
+            t = LR.titulo_legivel(it["titulo"])
+            d = it.get("doi") or ""
+            v = it.get("revista") or it.get("evento") or it.get("livro") or it.get("editora") or ""
+            p = dict(y=LR.ano(it, "ano") or 0, t=t,
+                     a=", ".join(LR.nome_legivel(x) for x in (it.get("autores") or "").split(";") if x.strip()),
+                     v=veiculo(v), d=d, u=it.get("url") or "", k="edu" if EDU.search(t) else "vis", s=d in DESTAQUES)
+            if tipo == "livros_publicados":
+                p["tp"] = "livro"           # o site escreve "Livro"/"Book" antes da editora
+            out.append(p)
+    out.sort(key=lambda p: (-p["y"], p["t"]))
     if len(out) < 30:
-        raise RuntimeError("OpenAlex: poucas publicações (algo mudou?)")
+        raise RuntimeError("Lattes: poucas publicações (a API mudou?)")
     return out
 
 
@@ -415,38 +449,53 @@ def scholar():
     return int(n[0]), int(n[2])
 
 
-# ------------------------------------------------------------------ rede de coautoria (vision.ufabc.edu.br)
-def rede():
-    """Rede de coautores calculada toda semana pelo vcad-site (comunidades por modularidade)."""
-    P = json.loads(get(f"{VISION}/vcad/data/producao.json"))
-    E = P["ego"][LATTES_ID]
-    js = get(f"{VISION}/vcad/js/data.js")
-    fotos = {}
-    for bloco in js.split('nome: "')[1:]:
-        f = re.search(r'foto:\s*"([^"]+)"', bloco)
-        l = re.search(r"lattes\.cnpq\.br/(\d{16})", bloco)
-        if f and l:
-            fotos[l.group(1)] = f"{VISION}/vcad/img/{f.group(1)}-arte.webp"
-    nos = []
-    for t in E["todos"]:
-        lid = t.get("id") or t.get("L") or ""
-        foto = fotos.get(lid) or (f"https://busca-cv-lattes-api.cnpq.br/busca-textual-api/v1/foto-perfil/{lid}" if t.get("F") else "")
-        nos.append({"n": t["n"], "c": t["c"], "g": t["g"], "a0": t.get("a0"), "a1": t.get("a1"), "k": t["k"],
-                    "lattes": lid, "foto": foto})
-    out = {"atualizado": P.get("atualizado_em", ""), "total": E["total"], "grupos": E["grupos"],
+# ------------------------------------------------------------------ rede de coautoria (Lattes)
+# docentes do VCAD (aparecem como grupo próprio na visão "Tipo")
+VCAD = {"0876784307984755": "José Artur Quilici Gonzalez", "9058592189458524": "Victoria Alejandra Salazar Herrera",
+        "3238408117360208": "João Marcelo Borovina Josko", "2522596827406251": "Guiou Kobayashi",
+        "0302011461580302": "Paulo Sergio Silva Rodrigues", LATTES_ID: "Francisco de Assis Zampirolli"}
+
+
+def rede(cv, hoje):
+    """Coautores das publicações do Lattes; comunidades por modularidade (networkx)."""
+    if LR.nx is None:
+        raise RuntimeError("instale o networkx: pip install networkx")
+    pb = cv["producao_bibliografica"]
+    ip = cv["informacoes_pessoais"]
+    meus = (ip.get("nome_citacoes") or "").split(";")
+    chaves = {m: {k for k in map(LR.chave_pessoa, [n, *(meus if m == LATTES_ID else [])]) if k} for m, n in VCAD.items()}
+    E = LR.rede_ego(cv, LATTES_ID, {t: pb.get(t, []) for t in TIPOS_PUB}, chaves, VCAD)
+    # foto: retrato do VCAD (se o site estiver no ar) ou a foto do próprio Lattes
+    arte = {}
+    try:
+        js = get(f"{VISION}/vcad/js/data.js", timeout=20)
+        for bloco in js.split('nome: "')[1:]:
+            f = re.search(r'foto:\s*"([^"]+)"', bloco)
+            l = re.search(r"lattes\.cnpq\.br/(\d{16})", bloco)
+            if f and l:
+                arte[l.group(1)] = f"{VISION}/vcad/img/{f.group(1)}-arte.webp"
+    except Exception:
+        pass
+    sem_arte = sorted({t["L"] for t in E["todos"] if t.get("L") and t["L"] not in arte})
+    with ThreadPoolExecutor(max_workers=8) as ex:            # HEAD em paralelo: quem tem foto no Lattes
+        tem = dict(zip(sem_arte, ex.map(C.tem_foto, sem_arte)))
+    def foto(lid):
+        return arte.get(lid) or (C.FOTO.format(id=lid) if tem.get(lid) is not False and lid else "")
+    nos = [{"n": t["n"], "c": t["c"], "g": t["g"], "a0": t.get("a0"), "a1": t.get("a1"), "k": t["k"],
+            "lattes": t.get("L", ""), "foto": foto(t.get("L", ""))} for t in E["todos"]]
+    out = {"atualizado": hoje.isoformat(), "total": E["total"], "grupos": E["grupos"],
            "comunidades": [{"k": c["k"], "rotulo": c["rotulo"], "n": c["n"], "temas": c["temas"]} for c in E["comunidades"]],
            "nos": nos, "arestas": E["arestas"]}
     if len(nos) < 10:
-        raise RuntimeError("rede: poucos coautores (o producao.json mudou?)")
+        raise RuntimeError("rede: poucos coautores (a API do Lattes mudou?)")
     with open(REDE, "w", encoding="utf-8") as f:
-        f.write(f"// Gerado por scripts/gerar.py a partir de {VISION}/vcad/data/producao.json (atualizado em {out['atualizado']}).\n")
+        f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {ip.get('atualizacao_cv', '?')}) em {out['atualizado']}.\n")
         f.write("window.REDE=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     return out
 
 
 def versiona(doc):
     """?v=<hash do conteúdo> em CSS/JS: o navegador baixa de novo só quando o arquivo muda."""
-    import hashlib
     def v(m):
         caminho = os.path.join(RAIZ, m.group(2))
         h = hashlib.md5(open(caminho, "rb").read()).hexdigest()[:8] if os.path.exists(caminho) else "0"
@@ -483,9 +532,16 @@ def main():
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
 
+    # publicações e rede vêm sempre da API (o RTF não traz coautores nem DOI)
+    API = L if L and "cv" in L else None
+    try:
+        API = API or (lattes_api() if rtf else None)     # sem RTF, a API já foi lida (ou falhou) acima
+    except Exception as e:
+        log("API do Lattes: FALHOU, mantendo publicações e rede atuais:", e)
+
     # total de publicações: periódicos + trabalhos completos em anais + livros + capítulos (API do Lattes)
     try:
-        n = L["pubs"] if L and "pubs" in L else lattes_api()["pubs"]
+        n = API["pubs"]
         cur["pubs"] = n // 10 * 10
         log(f"{n} publicações no Lattes (periódicos, anais completos, livros e capítulos)")
     except Exception as e:
@@ -493,9 +549,12 @@ def main():
 
     print("SIGAA…")
     try:
-        cont, ano0, total = sigaa()
+        cont, ano0, total, quads = sigaa()
         log(f"{total} turmas desde {ano0}")
         doc = troca(doc, "disciplinas", html_disciplinas(cont))
+        if quads:
+            doc = troca(doc, "pos", html_pos(quads))
+            log(f"pós: {len(quads)} turmas de PI e VC ({', '.join(quads)})")
         doc = troca(doc, "ensino-titulo", "<h2>" + bi(f'<span class="grad">{total} turmas</span> desde {ano0}',
                                                       f'<span class="grad">{total} classes</span> since {ano0}') + "</h2>")
         cur["turmas"] = total
@@ -503,21 +562,21 @@ def main():
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
 
-    print("OpenAlex…")
+    print("Publicações (Lattes)…")
     try:
-        pubs = openalex()
+        pubs = publicacoes(API["cv"])
         with open(PUBS, "w", encoding="utf-8") as f:
-            f.write(f"// Gerado por scripts/gerar.py a partir do OpenAlex (ORCID {ORCID}) em {hoje:%Y-%m-%d}.\n")
+            f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {API['data']}) em {hoje:%Y-%m-%d}.\n")
             f.write("window.PUBS=" + json.dumps(pubs, ensure_ascii=False, indent=0) + ";\n")
-        log(f"{len(pubs)} publicações com DOI/registro no OpenAlex")
-        resumo.append("OpenAlex")
+        log(f"{len(pubs)} publicações (periódicos, anais completos, livros e capítulos)")
+        resumo.append("publicações")
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
 
-    print("Rede de coautoria (vision)…")
+    print("Rede de coautoria (Lattes)…")
     try:
-        R = rede()
-        log(f"{R['total']} coautores, {len(R['comunidades'])} comunidades (dados de {R['atualizado']})")
+        R = rede(API["cv"], hoje)
+        log(f"{R['total']} coautores, {len(R['comunidades'])} comunidades")
         resumo.append("rede")
     except Exception as e:
         log("FALHOU, mantendo a atual:", e)

@@ -476,3 +476,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-opt
 .oc,.or-tools,.or-graf,.rede{border-radius:var(--r)}
 .oc-now{color:var(--green)}
 .foot{border-top:1px solid var(--line);padding-top:56px}
+/* pós-graduação: quadrimestres */
+.pos{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:.88rem;color:var(--ink2)}
+.pos b{font-weight:600;color:var(--ink)}
+.quads{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.quads li{display:inline-flex;align-items:baseline;gap:4px;padding:4px 10px;border-radius:8px;background:var(--p-violet);font:500 .9rem var(--serif);color:var(--ink)}
+.quads small{font:600 .68rem Inter;color:var(--accent);letter-spacing:.04em}

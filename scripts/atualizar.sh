@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Atualiza https://fzampirolli.github.io/ com dados do Lattes, SIGAA, OpenAlex e Google Scholar.
+# Atualiza https://fzampirolli.github.io/ com dados do Lattes, SIGAA e Google Scholar.
 #
 # Uso:  ./scripts/atualizar.sh            (procura o RTF mais recente do Lattes em ~/Downloads;
 #                                           sem RTF, usa a API pública do Lattes)
@@ -43,6 +43,6 @@ if [ "$SIM" = 0 ]; then
   [[ "$r" =~ ^[sS] ]] || { echo "Não publicado. Para desfazer: git checkout -- index.html assets/js/pubs.js assets/js/rede.js"; exit 0; }
 fi
 git add index.html assets/js/pubs.js assets/js/rede.js
-git commit -q -m "Atualização automática ($(date +%d/%m/%Y)): Lattes, SIGAA, OpenAlex e Scholar"
+git commit -q -m "Atualização automática ($(date +%d/%m/%Y)): Lattes, SIGAA e Scholar"
 git push -q
 echo "== Publicado. Em ~1 minuto: https://fzampirolli.github.io/"

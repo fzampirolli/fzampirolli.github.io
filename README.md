@@ -3,7 +3,8 @@
 Página pessoal de Francisco de Assis Zampirolli (UFABC), em português e inglês. É um site estático, sem Jekyll (`.nojekyll`).
 
 - `index.html`: página única, bilíngue (classes `.pt` / `.en`), com tema claro e escuro.
-- `assets/js/pubs.js`: lista de publicações gerada a partir do OpenAlex (ORCID 0000-0002-7707-1793). Pode ser editada à mão.
+- `assets/js/pubs.js`: lista de publicações gerada a partir do Lattes (periódicos, anais completos, livros e capítulos).
+- `assets/js/rede.js`: rede de coautoria calculada a partir das publicações do Lattes.
 - `publications/2025-intelligent-feedback/`: página do artigo da CAE 2026, com meta tags para o Google Scholar e o PDF em `files/` (CC BY 4.0).
 
 Para ver localmente: `python3 -m http.server` e abrir http://localhost:8000.
@@ -16,8 +17,9 @@ Para ver localmente: `python3 -m http.server` e abrir http://localhost:8000.
 ./scripts/atualizar.sh -s     # publica sem perguntar
 ```
 
-Lê Lattes (prêmios, orientações, bancas, softwares, total de publicações), SIGAA (turmas),
-OpenAlex (lista de publicações), Google Scholar (citações, h-index) e a rede de coautoria
-calculada pelo VCAD (vision.ufabc.edu.br). Reescreve só os blocos `<!--AUTO:...-->` do
+Lê Lattes (prêmios, orientações, bancas, softwares, publicações e rede de coautoria),
+SIGAA (turmas) e Google Scholar (citações, h-index). Publicações e rede vêm sempre da API
+pública do Lattes, que mostra a última versão enviada ao CNPq (o RTF não traz coautores nem DOI).
+A rede usa a mesma lógica do vcad-site (`scripts/lattes_rede.py`) e precisa do `networkx`. Reescreve só os blocos `<!--AUTO:...-->` do
 `index.html`, `assets/js/pubs.js` e `assets/js/rede.js`; mostra o diff e pergunta antes do push.
 Dados pessoais do RTF (endereço, telefones, nascimento) nunca são lidos para a página.

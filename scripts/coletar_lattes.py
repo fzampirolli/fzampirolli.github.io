@@ -101,15 +101,30 @@ def autores(item):
 
 
 def doi(item):
-    u = (item.get("urlProducao") or "").strip()
-    m = re.search(r"(10\.\d{4,9}/\S+)", u)
-    return f"http://dx.doi.org/{m.group(1)}" if m else ""
+    """DOI puro, em minúsculas ('10.1002/cae.70132'); o site monta o link https://doi.org/."""
+    m = re.search(r"(10\.\d{4,9}/\S+)", item.get("urlProducao") or "")
+    return m.group(1).rstrip(".,;]").lower() if m else ""
+
+
+def link(item):
+    """Endereço da obra (página do livro, PDF…), usado quando não há DOI."""
+    u = (item.get("urlProducao") or (item.get("complementos") or {}).get("homepage") or "").strip().strip("[]")
+    return u if u.startswith("http") else ""
+
+
+def referencia(item):
+    """Livro: 'Editora, ano'; capítulo: 'In: Organizadores. Título do livro'."""
+    cap = (item.get("capitulosLivro") or [{}])[0]
+    if cap.get("referenciaCapituloFormatada"):
+        return re.sub(r"\.\s*\d*\s*ed\..*$", "", cap["referenciaCapituloFormatada"]).strip()
+    return (item.get("nomeEditora") or "").strip()
 
 
 def obra(item, **extra):
     # "coautores": nome de citação + ID Lattes (quando o coautor foi vinculado no Lattes; usado para a foto)
+    d = doi(item)
     return {"titulo": (item.get("tituloProducao") or "").strip(), "ano": item.get("anoProducao") or "",
-            "autores": autores(item),
+            "doi": d, "url": "" if d else link(item), "autores": autores(item),
             "coautores": [{"nome": (c.get("nomeCitacaoBibliografica") or "").strip(), "id": c.get("nroIdCnpq") or ""}
                           for c in item.get("coautores") or []], **extra}
 
@@ -123,13 +138,13 @@ def producoes(api):
     for it in itens or []:
         sub, nome = it.get("subTipoproducao") or "", it.get("producaoNomeTipo") or ""
         if sub.startswith("Artigos Completos publicados em peri"):
-            pb["artigos_periodicos"].append(obra(it, revista=it.get("tituloPeriodicoPublic") or it.get("nmePeriodico") or "", doi=doi(it)))
+            pb["artigos_periodicos"].append(obra(it, revista=it.get("tituloPeriodicoPublic") or it.get("nmePeriodico") or ""))
         elif sub.startswith("Trabalhos publicados em anais") and nome == "Completo":
             pb["trabalhos_completos_congressos"].append(obra(it, evento=it.get("nomeEvento") or it.get("tituloDosAnaisOuProcedings") or ""))
         elif nome.startswith("Livro") or nome.startswith("Organização de obra"):
-            pb["livros_publicados"].append(obra(it))
+            pb["livros_publicados"].append(obra(it, editora=referencia(it)))
         elif nome.startswith("Capítulo"):
-            pb["capitulos_livros"].append(obra(it))
+            pb["capitulos_livros"].append(obra(it, livro=referencia(it)))
         elif sub.startswith("Programas de Computador"):
             pt["softwares_sem_patente"].append(obra(it))
         elif it.get("tipoProducao") == "Produção Bibliográfica":
