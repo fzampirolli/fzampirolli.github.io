@@ -96,8 +96,13 @@ class Api:
 
 # ---------------- normalização ----------------
 
+def pessoas(item):
+    """Coautores da obra, sem o 'et al.' que às vezes aparece como se fosse um nome."""
+    return [c for c in item.get("coautores") or [] if norm(c.get("nomeCitacaoBibliografica")) not in ("et al", "et al e", "")]
+
+
 def autores(item):
-    return "; ".join((c.get("nomeCitacaoBibliografica") or "").strip() for c in item.get("coautores") or [])
+    return "; ".join((c.get("nomeCitacaoBibliografica") or "").strip() for c in pessoas(item))
 
 
 def doi(item):
@@ -126,7 +131,7 @@ def obra(item, **extra):
     return {"titulo": (item.get("tituloProducao") or "").strip(), "ano": item.get("anoProducao") or "",
             "doi": d, "url": "" if d else link(item), "autores": autores(item),
             "coautores": [{"nome": (c.get("nomeCitacaoBibliografica") or "").strip(), "id": c.get("nroIdCnpq") or ""}
-                          for c in item.get("coautores") or []], **extra}
+                          for c in pessoas(item)], **extra}
 
 
 def producoes(api):
@@ -182,8 +187,9 @@ def orientacoes(raiz, avisos):
                     avisos.append(f"orientação de tipo desconhecido → outros: {o.tag} / {basicos.get('NATUREZA')}")
                     tipo = "outros"
                 out[grupo].setdefault(tipo, []).append({
-                    "orientando": (det.get("NOME-DO-ORIENTANDO") or "").strip(),
-                    "id_lattes": det.get("NUMERO-ID-ORIENTANDO") or "",
+                    # concluídas usam ORIENTADO; em andamento, ORIENTANDO (e às vezes misturam)
+                    "orientando": (det.get("NOME-DO-ORIENTANDO") or det.get("NOME-DO-ORIENTADO") or "").strip(),
+                    "id_lattes": det.get("NUMERO-ID-ORIENTANDO") or det.get("NUMERO-ID-ORIENTADO") or "",
                     "titulo": (basicos.get("TITULO-DO-TRABALHO") or basicos.get("TITULO") or "").strip(),
                     "ano": basicos.get("ANO") or "",
                     "agencia": (det.get("NOME-DA-AGENCIA") or "").strip(),

@@ -30,7 +30,9 @@ jobs:
       - run: pip install networkx
 
       - name: Gerar dados
-        run: python3 scripts/gerar.py
+        # --estrito: sai com erro se Lattes, SIGAA, publicações ou rede falharem (o Scholar não conta:
+        # ele bloqueia servidores). O que funcionou é publicado mesmo assim; a falha vem no fim.
+        run: python3 scripts/gerar.py --estrito || echo "FALHOU=1" >> "$GITHUB_ENV"
 
       - name: Publicar, se mudou
         run: |
@@ -44,3 +46,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Atualização semanal automática ($(date +%d/%m/%Y)): Lattes, SIGAA e Scholar"
           git push
+
+      - name: Avisar se alguma fonte falhou
+        if: env.FALHOU == '1'
+        run: |
+          echo "::error::Alguma fonte falhou (veja o passo 'Gerar dados'). O GitHub envia e-mail sobre execuções com falha."
+          exit 1

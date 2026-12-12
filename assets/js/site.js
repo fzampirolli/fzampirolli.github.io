@@ -7,7 +7,7 @@
   if(langBtn) langBtn.onclick=()=>{root.lang=isPT()?"en":"pt-BR";try{localStorage.setItem("fz-lang",root.lang)}catch(e){}; renderPubs&&renderPubs();document.dispatchEvent(new Event("fz-lang"));};
   // theme
   const themeBtn=$("#themeBtn");
-  const setIcon=()=>{if(themeBtn)themeBtn.textContent=root.dataset.theme==="dark"?"☀️":"🌙"};
+  const setIcon=()=>{if(themeBtn)themeBtn.innerHTML=root.dataset.theme==="dark"?'<i class="i i-sun"></i>':'<i class="i i-moon"></i>'};
   if(!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme="dark";
   setIcon();
   if(themeBtn) themeBtn.onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("fz-theme",root.dataset.theme)}catch(e){};setIcon();};
@@ -45,22 +45,60 @@
   doi     = {10.1002/cae.70132}
 }`;
   const cb=$("#citeBtn");
-  if(cb) cb.onclick=async()=>{try{await navigator.clipboard.writeText(bib);toast(isPT()?"BibTeX copiado! 📋":"BibTeX copied! 📋")}catch(e){prompt("BibTeX",bib)}};
+  if(cb) cb.onclick=async()=>{try{await navigator.clipboard.writeText(bib);toast(isPT()?"BibTeX copiado!":"BibTeX copied!")}catch(e){prompt("BibTeX",bib)}};
 
   // publications
-  const list=$("#pubList"); let filt="sel", q="";
+  const list=$("#pubList"); let filt="sel", q="", tipo="", ano=null;
+  // tipos de publicação: cor validada (OKLCH; daltonismo) — claro/escuro vêm do CSS (--tp-*)
+  const TIPOS=[["per","Periódicos","Journals"],["anais","Congressos","Conferences"],["livro","Livros e capítulos","Books & chapters"]];
+  const grupo=p=>p.tp==="cap"?"livro":p.tp;
+  const viz=$("#pubViz");
+  const tudo=()=>{if(filt==="sel"){filt="all";$$("#pubTools button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"))}};
+  function grafico(base){
+    if(!viz) return;
+    const pt=isPT(), anos=PUBS.map(p=>p.y).filter(Boolean), a0=Math.min(...anos), a1=Math.max(...anos, new Date().getFullYear());
+    const cont={}; for(const p of base){(cont[p.y]=cont[p.y]||{per:0,anais:0,livro:0})[grupo(p)]++}
+    const max=Math.max(1,...Object.values(cont).map(c=>c.per+c.anais+c.livro));
+    const W=880,H=150,L=26,B=22,T=8, n=a1-a0+1, bw=(W-L)/n, ph=H-B-T, esc_=v=>v/max*ph;
+    const passo=max>8?Math.ceil(max/4/2)*2:Math.ceil(max/2);
+    let g="";
+    for(let v=passo;v<=max;v+=passo){const y=T+ph-esc_(v);g+=`<line class="pv-grid" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text class="pv-ax" x="${L-6}" y="${y+3.5}" text-anchor="end">${v}</text>`}
+    g+=`<line class="pv-base" x1="${L}" x2="${W}" y1="${T+ph}" y2="${T+ph}"/>`;
+    for(let a=a0;a<=a1;a++){
+      const x=L+(a-a0)*bw, c=cont[a]||{per:0,anais:0,livro:0}, tot=c.per+c.anais+c.livro;
+      if(a%5===0) g+=`<text class="pv-ax" x="${x+bw/2}" y="${H-6}" text-anchor="middle">${a}</text>`;
+      let y=T+ph, seg="";
+      const vis=TIPOS.filter(([k])=>c[k]&&(!tipo||tipo===k));
+      vis.forEach(([k],i)=>{const h=esc_(c[k]); y-=h; const topo=i===vis.length-1;
+        seg+=topo?`<path class="pv-${k}" d="M${x+2},${y+h-1}V${y+Math.min(4,h)}q0,-${Math.min(4,h)} ${Math.min(4,h)},-${Math.min(4,h)}H${x+bw-2-Math.min(4,h)}q${Math.min(4,h)},0 ${Math.min(4,h)},${Math.min(4,h)}V${y+h-1}z"/>`
+                 :`<rect class="pv-${k}" x="${x+2}" y="${y}" width="${bw-4}" height="${Math.max(0,h-2)}"/>`});
+      const dica=tot?`${a}: ${tot} ${pt?(tot>1?"publicações":"publicação"):(tot>1?"publications":"publication")} — `+TIPOS.filter(([k])=>c[k]).map(([k,p_,e])=>`${c[k]} ${(pt?p_:e).toLowerCase()}`).join(", "):`${a}: —`;
+      g+=`<g class="pv-ano${ano===a?" on":""}${ano&&ano!==a?" dim":""}" data-a="${a}" tabindex="${tot?0:-1}" role="button" aria-label="${dica}"><rect class="pv-hit" x="${x}" y="${T}" width="${bw}" height="${ph}"/>${seg}<title>${dica}</title></g>`;
+    }
+    const tot=base.length, leg=TIPOS.map(([k,p_,e])=>{const nk=base.filter(p=>grupo(p)===k).length;
+      return `<button type="button" data-t="${k}" class="${tipo===k?"on":""}${tipo&&tipo!==k?" dim":""}"><i class="sw pv-${k}"></i>${pt?p_:e} <em>${nk}</em></button>`}).join("");
+    viz.innerHTML=`<div class="pv-head"><div class="pv-leg">${leg}</div><span class="pv-sel">${ano||tipo?`<button type="button" class="pv-x">${pt?"limpar filtros":"clear filters"} ✕</button>`:""}${pt?`${tot} no total · clique num ano ou tipo para filtrar`:`${tot} in total · click a year or type to filter`}</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pt?"Publicações por ano e tipo":"Publications per year and type"}">${g}</svg>`;
+    viz.querySelectorAll(".pv-ano").forEach(el=>{const f=()=>{const a=+el.dataset.a; if(!cont[a]) return; tudo(); ano=ano===a?null:a; renderPubs()};
+      el.onclick=f; el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+    viz.querySelectorAll(".pv-leg button").forEach(b=>b.onclick=()=>{tudo(); tipo=tipo===b.dataset.t?"":b.dataset.t; renderPubs()});
+    const x=viz.querySelector(".pv-x"); if(x) x.onclick=()=>{tipo="";ano=null;renderPubs()};
+  }
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   var renderPubs=window.renderPubs=function(){
     if(!list||!window.PUBS) return;
     const qq=q.toLowerCase();
-    const items=PUBS.filter(p=>(filt==="all"||(filt==="sel"?p.s:p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
+    // base: tema + busca (o gráfico mostra esta); a lista ainda filtra por tipo e ano
+    const base=PUBS.filter(p=>(filt==="all"||(filt==="sel"?p.s:p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
+    const items=base.filter(p=>(!tipo||grupo(p)===tipo) && (!ano||p.y===ano));
     let html="", yr=null;
     for(const p of items){
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
-      const local=p.d==="10.1002/cae.70132"?` · <a href="publications/2025-intelligent-feedback/">📄 ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
-      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp?" · <i>"+(p.tp?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
+      const local=p.d==="10.1002/cae.70132"?` · <a href="publications/2025-intelligent-feedback/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
+      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
     }
-    list.innerHTML=html||`<p style="text-align:center;color:var(--muted)">${isPT()?"Nada encontrado 🤔":"Nothing found 🤔"}</p>`;
+    list.innerHTML=html||`<p style="text-align:center;color:var(--muted)"><i class="i i-help"></i> ${isPT()?"Nada encontrado":"Nothing found"}</p>`;
+    grafico(base);
   };
   $$("#pubTools button").forEach(b=>b.onclick=()=>{$$("#pubTools button").forEach(x=>x.classList.remove("on"));b.classList.add("on");filt=b.dataset.f;renderPubs()});
   const qi=$("#pubQ"); if(qi) qi.oninput=()=>{q=qi.value; if(q&&filt==="sel"){filt="all";$$("#pubTools button").forEach(x=>x.classList.toggle("on",x.dataset.f==="all"))} renderPubs()};

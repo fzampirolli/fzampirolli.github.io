@@ -49,6 +49,11 @@ def esc(t):
     return html.escape(str(t), quote=False)
 
 
+def ic(nome):
+    """Ícone de traço (classes .i/.i-nome do site.css)."""
+    return f'<i class="i i-{nome}"></i>'
+
+
 def bi(pt, en=None):
     en = pt if en is None else en
     return f'<span class="pt">{pt}</span><span class="en">{en}</span>'
@@ -162,6 +167,11 @@ def orientacoes_rtf(linhas):
 
 # tipos de produção que contam como publicação (lista do site, total do topo e rede)
 TIPOS_PUB = ("artigos_periodicos", "livros_publicados", "capitulos_livros", "trabalhos_completos_congressos")
+TP = {"artigos_periodicos": "per", "trabalhos_completos_congressos": "anais", "livros_publicados": "livro", "capitulos_livros": "cap"}
+
+
+class Antigo(Exception):
+    """O Lattes lido é mais antigo que o do site: não é falha, só não atualiza."""
 
 
 # data do Lattes que gerou prêmios e orientações do site (comentário no <head> do index.html)
@@ -269,7 +279,7 @@ def html_orientacoes(L):
     if partes_pt:
         jpt = ", ".join(partes_pt[:-1]) + " e " + partes_pt[-1] if len(partes_pt) > 1 else partes_pt[0]
         jen = ", ".join(partes_en[:-1]) + " and " + partes_en[-1] if len(partes_en) > 1 else partes_en[0]
-        L["_bancas"] = f'<p class="reveal bancas">{bi("🧑‍⚖️ Bancas: " + jpt + ".", "🧑‍⚖️ Committees: " + jen + " boards.")}</p>'
+        L["_bancas"] = f'<p class="reveal bancas">{bi(ic("scale") + " Bancas: " + jpt + ".", ic("scale") + " Committees: " + jen + " boards.")}</p>'
     return h + "    "
 
 
@@ -313,14 +323,14 @@ def html_lista_orientacoes(lista):
     n = lambda f: sum(1 for o in lista if f(o))
     btn = lambda grp, val, pt, en, k, on="": f'<button data-{grp}="{val}" class="{on}">{bi(pt, en)} <em>{k}</em></button>'
     h = ('\n    <div class="or-graf reveal"><div class="or-seg or-gmode" role="group"><button data-g="a" class="on">'
-         + bi("🧭 Por área", "🧭 By area") + '</button><button data-g="lv">' + bi("🎓 Por tipo", "🎓 By type") + '</button></div>'
+         + bi(ic("compass") + " Por área", ic("compass") + " By area") + '</button><button data-g="lv">' + bi(ic("cap") + " Por tipo", ic("cap") + " By type") + '</button></div>'
          '<svg role="img" aria-label="Orientações por área"></svg><div class="rd-tip" hidden></div>'
          f'<p class="or-gleg">{bi("Cada bolinha é um aluno. Toque num grupo para filtrar a lista, ou num aluno para ver o trabalho.", "Each dot is a student. Tap a group to filter the list, or a student to see the thesis.")}</p></div>\n')
     h += '    <div class="or-tools">\n'
-    h += '      <input type="search" class="or-q" placeholder="🔎 Nome ou tema… / name or topic…" aria-label="Buscar">\n'
+    h += '      <input type="search" class="or-q" placeholder="Nome ou tema… / name or topic…" aria-label="Buscar">\n'
     h += '      <div class="or-seg" role="group">' + btn("st", "", "Todas", "All", len(lista), "on") + \
-         btn("st", "and", "🌱 Em andamento", "🌱 In progress", n(lambda o: o["estado"] == "and")) + \
-         btn("st", "conc", "🎓 Concluídas", "🎓 Completed", n(lambda o: o["estado"] == "conc")) + '</div>\n'
+         btn("st", "and", ic("sprout") + " Em andamento", ic("sprout") + " In progress", n(lambda o: o["estado"] == "and")) + \
+         btn("st", "conc", ic("cap") + " Concluídas", ic("cap") + " Completed", n(lambda o: o["estado"] == "conc")) + '</div>\n'
     h += '      <div class="or-chips" role="group">'
     for _, k, pt, en in NIVEIS:
         if n(lambda o: o["nivel"] == k):
@@ -418,9 +428,45 @@ def veiculo(v):
     return re.sub(r"\b(Ieee|Acm|Sbc|Ufabc|Usp|Ii|Iii|Iv|Xx[ivx]*|X[ivx]*)\b", lambda m: m.group(1).upper(), " ".join(out))
 
 
+def iniciais(nome):
+    """'Francisco de Assis Zampirolli' -> 'fa' (prenomes, sem partículas, sobrenome final e Junior/Filho)."""
+    t = [w for w in norm(nome).split() if w not in LR.PARTICULAS]
+    while len(t) > 1 and t[-1] in LR.SUFIXOS:
+        t.pop()
+    return "".join(w[0] for w in t[:-1])
+
+
+def subseq(a, b):
+    it = iter(b)
+    return all(c in it for c in a)
+
+
+def nomes_completos(cv):
+    """Forma mais completa de cada autor: 'F. A. Zampirolli' -> 'Francisco de Assis Zampirolli'.
+    Mesma pessoa = mesmo último sobrenome + inicial (como na rede) e iniciais compatíveis
+    (evita trocar 'C. P. Silva' por 'Clayton de Oliveira Silva')."""
+    crus = [cv["informacoes_pessoais"]["nome_completo"]]
+    for t in TIPOS_PUB:
+        for it in cv["producao_bibliografica"].get(t, []):
+            crus += (it.get("autores") or "").split(";")
+    crus += [o.get("orientando", "") for g in cv["orientacoes"].values() for lst in g.values() for o in lst]
+    por_chave = {}
+    for cru in crus:
+        k = LR.chave_pessoa(cru)
+        if k:
+            por_chave.setdefault(k, set()).add(LR.nome_legivel(cru))
+    def completo(cru):
+        nome = LR.nome_legivel(cru)
+        ini = iniciais(nome)
+        cands = sorted(por_chave.get(LR.chave_pessoa(cru), ()), key=lambda n: (-len(n.replace(".", "")), n))
+        return next((c for c in cands if subseq(ini, iniciais(c)) or subseq(iniciais(c), ini)), nome)
+    return completo
+
+
 def publicacoes(cv):
     """Periódicos, anais completos, livros e capítulos do Lattes (sem repetir o mesmo título)."""
     pb = cv["producao_bibliografica"]
+    nomes = nomes_completos(cv)
     out, vistos = [], set()
     for tipo in TIPOS_PUB:
         for it in pb.get(tipo, []):
@@ -432,10 +478,9 @@ def publicacoes(cv):
             d = it.get("doi") or ""
             v = it.get("revista") or it.get("evento") or it.get("livro") or it.get("editora") or ""
             p = dict(y=LR.ano(it, "ano") or 0, t=t,
-                     a=", ".join(LR.nome_legivel(x) for x in (it.get("autores") or "").split(";") if x.strip()),
+                     a=", ".join(nomes(x) for x in (it.get("autores") or "").split(";") if x.strip()),
                      v=veiculo(v), d=d, u=it.get("url") or "", k="edu" if EDU.search(t) else "vis", s=d in DESTAQUES)
-            if tipo == "livros_publicados":
-                p["tp"] = "livro"           # o site escreve "Livro"/"Book" antes da editora
+            p["tp"] = TP[tipo]              # tipo (filtro e gráfico; "livro" ganha o rótulo Livro/Book)
             out.append(p)
     out.sort(key=lambda p: (-p["y"], p["t"]))
     if len(out) < 30:
@@ -497,6 +542,15 @@ def rede(cv):
     return out
 
 
+def html_stats(cur):
+    return f"""
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['cit']}">{cur['cit']}</b>{bi("citações", "citations")}<i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['h']}">{cur['h']}</b><span>h-index</span><i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['pubs']}" data-plus>{cur['pubs']}+</b>{bi("publicações", "publications")}<i class="src">Google Scholar ↗</i></a>
+      <a class="stat" href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape={SIAPE}" target="_blank" rel="noopener" title="SIGAA"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}<i class="src">SIGAA ↗</i></a>
+      <a class="stat" href="http://lattes.cnpq.br/{LATTES_ID}" target="_blank" rel="noopener" title="Lattes"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}<i class="src">Lattes ↗</i></a>"""
+
+
 def versiona(doc):
     """?v=<hash do conteúdo> em CSS/JS: o navegador baixa de novo só quando o arquivo muda."""
     def v(m):
@@ -511,11 +565,21 @@ def main():
     args = sys.argv[1:]
     rtf = args[args.index("--rtf") + 1] if "--rtf" in args else None
     doc = orig = open(INDEX, encoding="utf-8").read()
-    resumo = []
+    resumo, falhas = [], []
+    estrito = "--estrito" in args   # GitHub Actions: termina com erro se uma fonte quebrar
 
     # números atuais (mantidos se a fonte falhar)
     stats = trecho(doc, "stats")
     cur = {k: int(v) for k, v in zip(["cit", "h", "pubs", "turmas", "orient"], re.findall(r'data-count="(\d+)"', stats))}
+
+    if "--so-scholar" in args:      # scripts/scholar.sh (semanal neste PC: o Scholar bloqueia o GitHub)
+        cur["cit"], cur["h"] = scholar()
+        log(f"{cur['cit']} citações, h-index {cur['h']}")
+        novo = troca(doc, "stats", html_stats(cur))
+        if novo != doc:
+            open(INDEX, "w", encoding="utf-8").write(novo)
+        print("Atualizado: Scholar" if novo != doc else "Nada mudou.")
+        return
 
     print("Lattes…")
     L = None
@@ -527,8 +591,8 @@ def main():
         m = LATTES_DATA.search(doc)
         atual = date.fromisoformat(m.group(1)) if m else date.min
         if novo < atual:
-            raise RuntimeError(f"Lattes da {L['fonte']} ({novo}) é mais antigo que o do site ({atual}); "
-                               "envie o currículo ao CNPq ou rode com o RTF")
+            raise Antigo(f"Lattes da {L['fonte']} ({novo}) é mais antigo que o do site ({atual}); "
+                         "envie o currículo ao CNPq ou rode com o RTF")
         doc = LATTES_DATA.sub(f"<!-- lattes: {novo} ({L['fonte']}) -->", doc) if m else doc.replace("<head>", f"<head>\n<!-- lattes: {novo} ({L['fonte']}) -->", 1)
         doc = troca(doc, "premios", html_premios(L["premios"]) + "    ")
         doc = troca(doc, "orientacoes", html_orientacoes(L))
@@ -539,8 +603,11 @@ def main():
                                                 f"{L['softwares']} registered software programs and {ninov} UFABC Innovation Awards.") + "</p>")
         cur["orient"] = sum(L["conc"][k] for k in ("mestrado", "especializacao", "tcc", "iniciacao_cientifica", "doutorado"))
         resumo.append(f"Lattes ({L['fonte']} {L['data']})")
+    except Antigo as e:
+        log("mantendo o atual:", e)
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
+        falhas.append("Lattes")
 
     # publicações e rede vêm sempre da API (o RTF não traz coautores nem DOI)
     API = L if L and "cv" in L else None
@@ -548,6 +615,7 @@ def main():
         API = API or (lattes_api() if rtf else None)     # sem RTF, a API já foi lida (ou falhou) acima
     except Exception as e:
         log("API do Lattes: FALHOU, mantendo publicações e rede atuais:", e)
+        falhas.append("API do Lattes")
 
     # total de publicações: periódicos + trabalhos completos em anais + livros + capítulos (API do Lattes)
     try:
@@ -571,6 +639,7 @@ def main():
         resumo.append("SIGAA")
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
+        falhas.append("SIGAA")
 
     print("Publicações (Lattes)…")
     try:
@@ -582,6 +651,7 @@ def main():
         resumo.append("publicações")
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
+        falhas.append("publicações")
 
     print("Rede de coautoria (Lattes)…")
     try:
@@ -590,6 +660,7 @@ def main():
         resumo.append("rede")
     except Exception as e:
         log("FALHOU, mantendo a atual:", e)
+        falhas.append("rede")
 
     print("Google Scholar…")
     try:
@@ -599,21 +670,20 @@ def main():
     except Exception as e:
         log("FALHOU, mantendo o atual:", e)
 
-    doc = troca(doc, "stats", f"""
-      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['cit']}">{cur['cit']}</b>{bi("citações", "citations")}<i class="src">Google Scholar ↗</i></a>
-      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['h']}">{cur['h']}</b><span>h-index</span><i class="src">Google Scholar ↗</i></a>
-      <a class="stat" href="https://scholar.google.com/citations?user={SCHOLAR}&amp;hl=pt-BR" target="_blank" rel="noopener" title="Google Scholar"><b data-count="{cur['pubs']}" data-plus>{cur['pubs']}+</b>{bi("publicações", "publications")}<i class="src">Google Scholar ↗</i></a>
-      <a class="stat" href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape={SIAPE}" target="_blank" rel="noopener" title="SIGAA"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}<i class="src">SIGAA ↗</i></a>
-      <a class="stat" href="http://lattes.cnpq.br/{LATTES_ID}" target="_blank" rel="noopener" title="Lattes"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}<i class="src">Lattes ↗</i></a>""")
+    doc = troca(doc, "stats", html_stats(cur))
 
+    if falhas:
+        print("Fontes com falha:", ", ".join(falhas))
     if versiona(doc) == orig:          # nada mudou (nem pubs.js/rede.js, que entram pelo ?v=)
         print("Nada mudou.")
-        return
+        sys.exit(1 if estrito and falhas else 0)
 
     doc = versiona(doc)
     with open(INDEX, "w", encoding="utf-8") as f:
         f.write(doc)
     print("Atualizado:", ", ".join(resumo) or "nada")
+    if estrito and falhas:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

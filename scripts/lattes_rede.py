@@ -52,9 +52,11 @@ def nome_legivel(cru):
         sob, dados = (x.strip() for x in cru.split(",", 1))
         cru = f"{dados} {sob}".strip()
     out = []
-    for t in cru.replace(".", ". ").split():
-        if t == "e":                                                   # "Oliveira e Silva"
-            out.append(t)
+    toks = cru.replace(".", ". ").split()
+    for i, t in enumerate(toks):
+        longe = 0 < i < len(toks) - 1 and len(toks[i - 1]) > 2 and len(toks[i + 1]) > 2
+        if t == "e" or (t == "E" and longe):                           # "Oliveira e Silva", "Paiares E Silva"
+            out.append("e")
         elif re.fullmatch(r"[A-Za-zÀ-ÿ]\.?", t):                     # inicial
             out.append(t[0].upper() + ".")
         elif t.lower() in {"de", "da", "do", "das", "dos"}:

@@ -123,15 +123,15 @@
   box.innerHTML = `
     <div class="rd-tools">
       <div class="seg" role="tablist">
-        <button data-m="com" class="on">${'<span class="pt">🧩 Comunidades</span><span class="en">🧩 Communities</span>'}</button>
-        <button data-m="tipo"><span class="pt">👥 Tipo</span><span class="en">👥 Type</span></button>
+        <button data-m="com" class="on">${'<span class="pt"><i class="i i-puzzle"></i> Comunidades</span><span class="en"><i class="i i-puzzle"></i> Communities</span>'}</button>
+        <button data-m="tipo"><span class="pt"><i class="i i-users"></i> Tipo</span><span class="en"><i class="i i-users"></i> Type</span></button>
       </div>
       <div class="rd-time">
         <button class="rd-play" type="button" aria-label="Play">▶</button>
         <input type="range" min="${anoMin}" max="${anoMax}" value="${anoMax}" aria-label="Ano">
         <b class="rd-ano hand">${anoMax}</b>
       </div>
-      <input type="search" class="rd-q" placeholder="🔎 Nome…" aria-label="Buscar coautor">
+      <input type="search" class="rd-q" placeholder="Nome…" aria-label="Buscar coautor">
     </div>
     <div class="rd-main">
       <div class="rd-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rede de coautoria"></svg><div class="rd-tip" hidden></div></div>
@@ -253,7 +253,7 @@
       <p class="rd-big"><b>${n.c}</b> ${T(n.c === 1 ? "trabalho juntos" : "trabalhos juntos", n.c === 1 ? "paper together" : "papers together")}${per ? ` · ${per}` : ""}</p>
       ${com ? `<p class="rd-com" style="--c:${cor(n)}"><i></i>${esc(area(com))}<small>${esc(com.temas.join(", "))}</small></p>` : `<p class="rd-com"><i style="--c:${CINZA}"></i>${T("Parceria direta (sem outros coautores da rede)", "Direct partnership (no other coauthors in the network)")}</p>`}
       ${parceiros.length ? `<h5>${T("Também publicou com", "Also published with")}</h5><ol class="rd-top">${parceiros.map(p => `<li data-i="${p.i}" style="--c:${cor(p)}"><i></i><span>${esc(p.n)}</span></li>`).join("")}</ol>` : ""}
-      ${n.lattes ? `<a class="btn ghost sm" href="http://lattes.cnpq.br/${esc(n.lattes)}" target="_blank" rel="noopener">🇧🇷 ${T("Currículo Lattes", "Lattes CV")} ↗</a>` : ""}`;
+      ${n.lattes ? `<a class="btn ghost sm" href="http://lattes.cnpq.br/${esc(n.lattes)}" target="_blank" rel="noopener"><i class="i i-idcard"></i> ${T("Currículo Lattes", "Lattes CV")} ↗</a>` : ""}`;
     card.querySelector(".rd-x").onclick = () => { sel = -1; pinta(); };
     card.querySelectorAll(".rd-top li").forEach(li => li.onclick = () => escolhe(+li.dataset.i));
   }

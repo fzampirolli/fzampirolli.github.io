@@ -16,9 +16,9 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("fz-theme");if(t)document.documentElement.dataset.theme=t;var l=localStorage.getItem("fz-lang")||((navigator.language||"pt").toLowerCase().startsWith("pt")?"pt-BR":"en");document.documentElement.lang=l}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css?v=2972ec3e">
+<link rel="stylesheet" href="assets/css/site.css?v=91a9f5a8">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Francisco de Assis Zampirolli","jobTitle":"Full Professor","affiliation":{"@type":"CollegeOrUniversity","name":"Universidade Federal do ABC (UFABC)"},"url":"https://fzampirolli.github.io/","image":"https://fzampirolli.github.io/assets/img/francisco.webp","sameAs":["https://orcid.org/0000-0002-7707-1793","https://scholar.google.com/citations?user=9jboxEoAAAAJ","http://lattes.cnpq.br/4127260763254001","https://dblp.org/pid/73/4494.html","https://github.com/fzampirolli","https://www.linkedin.com/in/francisco-zampirolli-07195515/","https://www.researchgate.net/profile/Francisco-Zampirolli"]}
 </script>
@@ -40,7 +40,7 @@
       <li><a href="#contato"><span class="pt">Contato</span><span class="en">Contact</span></a></li>
       <li class="prefs">
         <button type="button" id="langBtn" aria-label="Language / Idioma"><span class="pt">EN</span><span class="en">PT</span></button>
-        <button type="button" id="themeBtn" aria-label="Tema claro/escuro">🌙</button>
+        <button type="button" id="themeBtn" aria-label="Tema claro/escuro"><i class="i i-moon"></i></button>
       </li>
     </ul>
   </nav>
@@ -61,16 +61,21 @@
           <span class="pt">Coordeno o <a href="https://vision.ufabc.edu.br/"><b>Laboratório VCAD</b></a> de Visão Computacional e Alto Desempenho e crio ferramentas livres que corrigem provas e programas de <b>milhares de alunos</b>, cada um com sua própria versão.</span>
           <span class="en">I coordinate the <a href="https://vision.ufabc.edu.br/"><b>VCAD Lab</b></a> (Computer Vision and High-Performance Systems) and build free tools that grade exams and code for <b>thousands of students</b>, each with their own version.</span>
         </p>
+        <ul class="formacao" aria-label="Formação / Education">
+          <li><b><span class="pt">Doutorado</span><span class="en">PhD</span></b> <span class="pt">Engenharia Elétrica</span><span class="en">Electrical Engineering</span> · Unicamp, 2003</li>
+          <li><b><span class="pt">Mestrado</span><span class="en">MSc</span></b> <span class="pt">Matemática Aplicada</span><span class="en">Applied Mathematics</span> · IME-USP, 1997</li>
+          <li><b><span class="pt">Graduação</span><span class="en">BSc</span></b> <span class="pt">Matemática</span><span class="en">Mathematics</span> · UFES, 1992</li>
+        </ul>
         <div class="cta">
-          <a class="btn primary" href="#destaque"><span class="pt">✨ Novo artigo</span><span class="en">✨ New paper</span></a>
-          <a class="btn ghost" href="https://vision.ufabc.edu.br/">🔬 <span class="pt">Conheça o VCAD</span><span class="en">Visit VCAD</span></a>
+          <a class="btn primary" href="#destaque"><span class="pt"><i class="i i-sparkle"></i> Novo artigo</span><span class="en"><i class="i i-sparkle"></i> New paper</span></a>
+          <a class="btn ghost" href="https://vision.ufabc.edu.br/"><i class="i i-microscope"></i> <span class="pt">Conheça o VCAD</span><span class="en">Visit VCAD</span></a>
         </div>
         <ul class="chips">
-          <li>👁️ <span class="pt">Visão computacional</span><span class="en">Computer vision</span></li>
-          <li>🧠 <span class="pt">IA e deep learning</span><span class="en">AI & deep learning</span></li>
-          <li>⚡ GPU</li>
-          <li>🎓 <span class="pt">Educação em computação</span><span class="en">Computing education</span></li>
-          <li>📝 MCTest</li>
+          <li><i class="i i-eye"></i> <span class="pt">Visão computacional</span><span class="en">Computer vision</span></li>
+          <li><i class="i i-brain"></i> <span class="pt">IA e deep learning</span><span class="en">AI & deep learning</span></li>
+          <li><i class="i i-bolt"></i> GPU</li>
+          <li><i class="i i-cap"></i> <span class="pt">Educação em computação</span><span class="en">Computing education</span></li>
+          <li><i class="i i-note"></i> MCTest</li>
         </ul>
       </div>
       <div class="portrait" id="portrait">
@@ -102,26 +107,26 @@
     </header>
     <div class="fronts">
       <article class="front vis reveal">
-        <div class="big">👁️</div>
+        <div class="big"><i class="i i-eye"></i></div>
         <h3><span class="pt">Visão computacional</span><span class="en">Computer vision</span></h3>
         <p><span class="pt">Ensinar o computador a enxergar: da morfologia matemática às redes neurais, rodando rápido em GPU.</span><span class="en">Teaching computers to see: from mathematical morphology to neural networks, running fast on GPUs.</span></p>
         <ul>
-          <li>🚜 <span class="pt">Veículo agrícola autônomo</span><span class="en">Autonomous farm vehicle</span></li>
-          <li>🤖 <span class="pt">Colaboração humano-robô</span><span class="en">Human–robot collaboration</span></li>
-          <li>🩻 <span class="pt">Imagens médicas</span><span class="en">Medical imaging</span></li>
-          <li>📐 <span class="pt">Transformada de distância</span><span class="en">Distance transforms</span></li>
+          <li><i class="i i-tractor"></i> <span class="pt">Veículo agrícola autônomo</span><span class="en">Autonomous farm vehicle</span></li>
+          <li><i class="i i-robot"></i> <span class="pt">Colaboração humano-robô</span><span class="en">Human–robot collaboration</span></li>
+          <li><i class="i i-scan"></i> <span class="pt">Imagens médicas</span><span class="en">Medical imaging</span></li>
+          <li><i class="i i-ruler"></i> <span class="pt">Transformada de distância</span><span class="en">Distance transforms</span></li>
         </ul>
         <a class="more" href="https://vision.ufabc.edu.br/"><span class="pt">Laboratório VCAD →</span><span class="en">VCAD Lab →</span></a>
       </article>
       <article class="front edu reveal">
-        <div class="big">🎓</div>
+        <div class="big"><i class="i i-cap"></i></div>
         <h3><span class="pt">Educação em computação</span><span class="en">Computing education</span></h3>
         <p><span class="pt">Cada aluno recebe sua própria prova e seus próprios exercícios, corrigidos na hora e com feedback de IA.</span><span class="en">Every student gets their own exam and exercises, graded instantly, with AI feedback.</span></p>
         <ul>
-          <li>📝 <span class="pt">Provas parametrizadas</span><span class="en">Parameterized exams</span></li>
-          <li>💻 Moodle VPL</li>
-          <li>🤖 <span class="pt">Feedback com LLMs</span><span class="en">LLM feedback</span></li>
-          <li class="hot"><a href="https://vision.ufabc.edu.br/tutor/">⏳ <span class="pt">Máquina do Tempo do Código</span><span class="en">Code Time Machine</span> <em><span class="pt">novo</span><span class="en">new</span></em></a></li>
+          <li><i class="i i-note"></i> <span class="pt">Provas parametrizadas</span><span class="en">Parameterized exams</span></li>
+          <li><i class="i i-laptop"></i> Moodle VPL</li>
+          <li><i class="i i-robot"></i> <span class="pt">Feedback com LLMs</span><span class="en">LLM feedback</span></li>
+          <li class="hot"><a href="https://vision.ufabc.edu.br/tutor/"><i class="i i-hourglass"></i> <span class="pt">Máquina do Tempo do Código</span><span class="en">Code Time Machine</span> <em><span class="pt">novo</span><span class="en">new</span></em></a></li>
         </ul>
         <a class="more" href="http://mctest.ufabc.edu.br/"><span class="pt">Conheça o MCTest →</span><span class="en">Discover MCTest →</span></a>
       </article>
@@ -138,23 +143,23 @@
     </header>
     <div class="paper reveal">
       <div>
-        <span class="pill">🔓 Open Access · CC BY 4.0</span>
+        <span class="pill"><i class="i i-unlock"></i> Open Access · CC BY 4.0</span>
         <h3>Intelligent Feedback for Individualized Introductory Programming Exercises</h3>
         <p class="venue">Zampirolli, Teubl, Pisani &amp; Silva · <i>Computer Applications in Engineering Education</i>, 34(1), e70132, 2026</p>
         <p><span class="pt">Em turmas de programação introdutória, cada aluno recebe <b>exercícios únicos</b>. A cada envio, sete modelos de linguagem explicam o que melhorar, <b>sem entregar a resposta</b>. Os alunos aprovaram: ideias, clareza, autonomia e rapidez.</span><span class="en">In introductory programming classes, every student gets <b>unique exercises</b>. On every submission, seven language models explain what to improve, <b>without giving away the answer</b>. Students approved it: ideas, clarity, autonomy and speed.</span></p>
         <div class="acts">
-          <a class="btn primary sm" href="files/zampirolli2025-intelligent-feedback-cae70132.pdf">📄 PDF</a>
-          <a class="btn ghost sm" href="https://doi.org/10.1002/cae.70132">🔗 DOI</a>
-          <a class="btn ghost sm" href="https://github.com/fzampirolli/mctest">💻 <span class="pt">Código</span><span class="en">Code</span></a>
-          <button class="btn ghost sm" id="citeBtn" type="button">📋 <span class="pt">Copiar BibTeX</span><span class="en">Copy BibTeX</span></button>
+          <a class="btn primary sm" href="files/zampirolli2025-intelligent-feedback-cae70132.pdf"><i class="i i-file"></i> PDF</a>
+          <a class="btn ghost sm" href="https://doi.org/10.1002/cae.70132"><i class="i i-link"></i> DOI</a>
+          <a class="btn ghost sm" href="https://github.com/fzampirolli/mctest"><i class="i i-laptop"></i> <span class="pt">Código</span><span class="en">Code</span></a>
+          <button class="btn ghost sm" id="citeBtn" type="button"><i class="i i-clipboard"></i> <span class="pt">Copiar BibTeX</span><span class="en">Copy BibTeX</span></button>
           <a class="btn ghost sm" href="publications/2025-intelligent-feedback/">ℹ️ <span class="pt">Detalhes</span><span class="en">Details</span></a>
         </div>
       </div>
       <ol class="flow" id="flow">
-        <li><span class="ic">🎲</span><span><b><span class="pt">Exercício único</span><span class="en">Unique exercise</span></b><small><span class="pt">o MCTest sorteia parâmetros para cada aluno</span><span class="en">MCTest draws parameters for each student</span></small></span></li>
-        <li><span class="ic">💻</span><span><b><span class="pt">Envio no Moodle VPL</span><span class="en">Submit in Moodle VPL</span></b><small><span class="pt">o código roda com casos de teste individuais</span><span class="en">code runs against individual test cases</span></small></span></li>
-        <li><span class="ic">🤖</span><span><b><span class="pt">7 LLMs comentam</span><span class="en">7 LLMs give feedback</span></b><small><span class="pt">dicas, não respostas prontas</span><span class="en">hints, not ready-made answers</span></small></span></li>
-        <li><span class="ic">🚀</span><span><b><span class="pt">O aluno melhora</span><span class="en">The student improves</span></b><small><span class="pt">e tenta de novo, no seu ritmo</span><span class="en">and tries again, at their own pace</span></small></span></li>
+        <li><span class="ic"><i class="i i-dice"></i></span><span><b><span class="pt">Exercício único</span><span class="en">Unique exercise</span></b><small><span class="pt">o MCTest sorteia parâmetros para cada aluno</span><span class="en">MCTest draws parameters for each student</span></small></span></li>
+        <li><span class="ic"><i class="i i-laptop"></i></span><span><b><span class="pt">Envio no Moodle VPL</span><span class="en">Submit in Moodle VPL</span></b><small><span class="pt">o código roda com casos de teste individuais</span><span class="en">code runs against individual test cases</span></small></span></li>
+        <li><span class="ic"><i class="i i-robot"></i></span><span><b><span class="pt">7 LLMs comentam</span><span class="en">7 LLMs give feedback</span></b><small><span class="pt">dicas, não respostas prontas</span><span class="en">hints, not ready-made answers</span></small></span></li>
+        <li><span class="ic"><i class="i i-rocket"></i></span><span><b><span class="pt">O aluno melhora</span><span class="en">The student improves</span></b><small><span class="pt">e tenta de novo, no seu ritmo</span><span class="en">and tries again, at their own pace</span></small></span></li>
       </ol>
     </div>
   </div>
@@ -178,12 +183,12 @@
           <span class="go"><span class="pt">Conheça →</span><span class="en">Explore →</span></span>
         </div>
       </a>
-      <a class="card reveal" style="--c:var(--violet)" href="http://mctest.ufabc.edu.br/"><span class="ic">📝</span><h3>MCTest</h3><p><span class="pt">Gera e corrige provas parametrizadas e exercícios VPL. Prêmio UFABC de Inovação.</span><span class="en">Generates and grades parameterized exams and VPL exercises. UFABC Innovation Award.</span></p><span class="go">mctest.ufabc.edu.br →</span></a>
-      <div class="card reveal" style="--c:var(--orange)"><span class="ic">🎯</span><h3>ENEM <span class="pt">Interativo</span><span class="en">Interactive</span></h3><p><span class="pt">Provas do ENEM com correção e estatísticas, de graça.</span><span class="en">ENEM exams with grading and statistics, for free.</span></p><span class="go two"><a href="https://vision.ufabc.edu.br/ENEM/">✨ <span class="pt">Versão nova →</span><span class="en">New version →</span></a><a href="https://mctest.ufabc.edu.br/ENEM/"><span class="pt">Versão clássica</span><span class="en">Classic version</span></a></span></div>
-      <a class="card reveal" style="--c:var(--teal)" href="https://github.com/fzampirolli/morph"><span class="ic">🧩</span><h3>morph.py</h3><p><span class="pt">Processamento de imagens na prática. Melhor artigo no EduComp 2024.</span><span class="en">Hands-on image processing. Best paper at EduComp 2024.</span></p><span class="go">GitHub →</span></a>
-      <a class="card reveal" style="--c:var(--pink)" href="https://mctest.ufabc.edu.br/lattes2memorial/"><span class="ic">📜</span><h3>lattes2memorial</h3><p><span class="pt">Transforma o seu Lattes em um memorial em LaTeX.</span><span class="en">Turns a Lattes CV into a LaTeX memorial.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
-      <a class="card reveal" style="--c:var(--blue)" href="https://mctest.ufabc.edu.br/LabMoodle/"><span class="ic">📊</span><h3>LabMoodle</h3><p><span class="pt">Relatórios de atividades no Moodle e lista de presença pelo laboratório.</span><span class="en">Moodle activity reports and lab attendance lists.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
-      <a class="card reveal" style="--c:var(--green)" href="https://mctest.ufabc.edu.br/UAB/"><span class="ic">🧑‍🏫</span><h3>Acompanh@TutorUAB</h3><p><span class="pt">Plugin Moodle para acompanhar correções e feedbacks de tutores.</span><span class="en">Moodle plugin that tracks tutors' grading and feedback.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
+      <a class="card reveal" style="--c:var(--violet)" href="http://mctest.ufabc.edu.br/"><span class="ic"><i class="i i-note"></i></span><h3>MCTest</h3><p><span class="pt">Gera e corrige provas parametrizadas e exercícios VPL. Prêmio UFABC de Inovação.</span><span class="en">Generates and grades parameterized exams and VPL exercises. UFABC Innovation Award.</span></p><span class="go">mctest.ufabc.edu.br →</span></a>
+      <div class="card reveal" style="--c:var(--orange)"><span class="ic"><i class="i i-target"></i></span><h3>ENEM <span class="pt">Interativo</span><span class="en">Interactive</span></h3><p><span class="pt">Provas do ENEM com correção e estatísticas, de graça.</span><span class="en">ENEM exams with grading and statistics, for free.</span></p><span class="go two"><a href="https://vision.ufabc.edu.br/ENEM/"><i class="i i-sparkle"></i> <span class="pt">Versão nova →</span><span class="en">New version →</span></a><a href="https://mctest.ufabc.edu.br/ENEM/"><span class="pt">Versão clássica</span><span class="en">Classic version</span></a></span></div>
+      <a class="card reveal" style="--c:var(--teal)" href="https://github.com/fzampirolli/morph"><span class="ic"><i class="i i-puzzle"></i></span><h3>morph.py</h3><p><span class="pt">Processamento de imagens na prática. Melhor artigo no EduComp 2024.</span><span class="en">Hands-on image processing. Best paper at EduComp 2024.</span></p><span class="go">GitHub →</span></a>
+      <a class="card reveal" style="--c:var(--pink)" href="https://mctest.ufabc.edu.br/lattes2memorial/"><span class="ic"><i class="i i-scroll"></i></span><h3>lattes2memorial</h3><p><span class="pt">Transforma o seu Lattes em um memorial em LaTeX.</span><span class="en">Turns a Lattes CV into a LaTeX memorial.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
+      <a class="card reveal" style="--c:var(--blue)" href="https://mctest.ufabc.edu.br/LabMoodle/"><span class="ic"><i class="i i-chart"></i></span><h3>LabMoodle</h3><p><span class="pt">Relatórios de atividades no Moodle e lista de presença pelo laboratório.</span><span class="en">Moodle activity reports and lab attendance lists.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
+      <a class="card reveal" style="--c:var(--green)" href="https://mctest.ufabc.edu.br/UAB/"><span class="ic"><i class="i i-teacher"></i></span><h3>Acompanh@TutorUAB</h3><p><span class="pt">Plugin Moodle para acompanhar correções e feedbacks de tutores.</span><span class="en">Moodle plugin that tracks tutors' grading and feedback.</span></p><span class="go"><span class="pt">Usar →</span><span class="en">Use it →</span></span></a>
     </div>
 
     <header class="sec-head reveal" style="margin-top:72px">
@@ -191,12 +196,12 @@
       <h2><span class="pt">Para estudar <span class="grad">no seu ritmo</span></span><span class="en">Study <span class="grad">at your own pace</span></span></h2>
     </header>
     <div class="books">
-      <a class="book reveal" href="https://editora.ufabc.edu.br/matematica-e-ciencias-da-computacao/58-processando-a-informacao"><div class="cover" style="background:linear-gradient(160deg,var(--p-peach),var(--p-pink))"><span>💡</span><b>Processando a Informação</b></div><small>Neves &amp; Zampirolli · EDUFABC 2017</small></a>
-      <a class="book reveal" href="https://fzampirolli.github.io/pdi-vc/"><div class="cover" style="background:linear-gradient(160deg,var(--p-sky),var(--p-mint))"><span>👁️</span><b>PDI + Visão Computacional</b></div><small>2026 · <em><span class="pt">em produção</span><span class="en">in progress</span></em></small></a>
-      <a class="book reveal" href="https://github.com/fzampirolli/mctest/tree/master/book"><div class="cover" style="background:linear-gradient(160deg,var(--p-violet),var(--p-pink))"><span>📝</span><b>MCTest: <span class="pt">Exames Parametrizados</span><span class="en">Parameterized Exams</span></b></div><small>2023 · <em><span class="pt">2ª ed. em produção</span><span class="en">2nd ed. in progress</span></em></small></a>
-      <a class="book reveal" href="https://fzampirolli.github.io/si-md2/"><div class="cover" style="background:linear-gradient(160deg,var(--p-mint),var(--p-lemon))"><span>🧠</span><b>Sistemas Inteligentes e Mineração de Dados</b></div><small>Quilici-Gonzalez &amp; Zampirolli · 2014 · <em><span class="pt">2ª ed. em produção</span><span class="en">2nd ed. in progress</span></em></small></a>
-      <a class="book reveal" href="https://www.amazon.com.br/Evolver-Program-Weighted-Steiner-Trees/dp/6205501759"><div class="cover" style="background:linear-gradient(160deg,var(--p-sky),var(--p-violet))"><span>🌳</span><b>An Evolver Program for Weighted Steiner Trees</b></div><small>Batista, Zampirolli &amp; Botelho · 2022</small></a>
-      <div class="book reveal"><div class="cover" style="background:linear-gradient(160deg,var(--p-pink),var(--p-lemon))"><span>🧱</span><b>POO: C++ · Java · Python</b></div><small>2025 · <em><span class="pt">em produção</span><span class="en">in progress</span></em></small></div>
+      <a class="book reveal" href="https://editora.ufabc.edu.br/matematica-e-ciencias-da-computacao/58-processando-a-informacao"><div class="cover" style="background:linear-gradient(160deg,var(--p-peach),var(--p-pink))"><span><i class="i i-bulb"></i></span><b>Processando a Informação</b></div><small>Neves &amp; Zampirolli · EDUFABC 2017</small></a>
+      <a class="book reveal" href="https://fzampirolli.github.io/pdi-vc/"><div class="cover" style="background:linear-gradient(160deg,var(--p-sky),var(--p-mint))"><span><i class="i i-eye"></i></span><b>PDI + Visão Computacional</b></div><small>2026 · <em><span class="pt">em produção</span><span class="en">in progress</span></em></small></a>
+      <a class="book reveal" href="https://github.com/fzampirolli/mctest/tree/master/book"><div class="cover" style="background:linear-gradient(160deg,var(--p-violet),var(--p-pink))"><span><i class="i i-note"></i></span><b>MCTest: <span class="pt">Exames Parametrizados</span><span class="en">Parameterized Exams</span></b></div><small>2023 · <em><span class="pt">2ª ed. em produção</span><span class="en">2nd ed. in progress</span></em></small></a>
+      <a class="book reveal" href="https://fzampirolli.github.io/si-md2/"><div class="cover" style="background:linear-gradient(160deg,var(--p-mint),var(--p-lemon))"><span><i class="i i-brain"></i></span><b>Sistemas Inteligentes e Mineração de Dados</b></div><small>Quilici-Gonzalez &amp; Zampirolli · 2014 · <em><span class="pt">2ª ed. em produção</span><span class="en">2nd ed. in progress</span></em></small></a>
+      <a class="book reveal" href="https://www.amazon.com.br/Evolver-Program-Weighted-Steiner-Trees/dp/6205501759"><div class="cover" style="background:linear-gradient(160deg,var(--p-sky),var(--p-violet))"><span><i class="i i-tree"></i></span><b>An Evolver Program for Weighted Steiner Trees</b></div><small>Batista, Zampirolli &amp; Botelho · 2022</small></a>
+      <div class="book reveal"><div class="cover" style="background:linear-gradient(160deg,var(--p-pink),var(--p-lemon))"><span><i class="i i-blocks"></i></span><b>POO: C++ · Java · Python</b></div><small>2025 · <em><span class="pt">em produção</span><span class="en">in progress</span></em></small></div>
     </div>
   </div>
 </section>
@@ -211,7 +216,7 @@
     </header>
     <div class="teach">
       <div class="bars reveal" id="bars">
-        <h3>📚 <span class="pt">Disciplinas mais ministradas</span><span class="en">Most taught courses</span> <small style="font:500 .8rem Inter;color:var(--muted)">(<a href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape=1600876">SIGAA</a>)</small></h3>
+        <h3><i class="i i-book"></i> <span class="pt">Disciplinas mais ministradas</span><span class="en">Most taught courses</span> <small style="font:500 .8rem Inter;color:var(--muted)">(<a href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape=1600876">SIGAA</a>)</small></h3>
 <!--AUTO:disciplinas-->
         <div class="bar"><span><span class="pt">Processamento da Informação</span><span class="en">Intro to Programming</span></span><i data-n="40" data-max="40"></i><b>40</b></div>
         <div class="bar"><span><span class="pt">Engenharia de Software</span><span class="en">Software Engineering</span></span><i data-n="11" data-max="40"></i><b>11</b></div>
@@ -224,10 +229,10 @@
         <!--AUTO:pos--><div class="pos"><span class="pt">Na pós-graduação (PPG-CCM): <b>Processamento de Imagens e Visão Computacional</b>, 7 turmas:</span><span class="en">Graduate program (PPG-CCM): <b>Image Processing and Computer Vision</b>, 7 classes:</span><ol class="quads"><li title="3º quadrimestre de 2013">2013<small>Q3</small></li><li title="3º quadrimestre de 2018">2018<small>Q3</small></li><li title="3º quadrimestre de 2019">2019<small>Q3</small></li><li title="1º quadrimestre de 2021">2021<small>Q1</small></li><li title="1º quadrimestre de 2022">2022<small>Q1</small></li><li title="3º quadrimestre de 2024">2024<small>Q3</small></li><li title="2º quadrimestre de 2026">2026<small>Q2</small></li></ol></div><!--/AUTO:pos-->
       </div>
       <div class="method">
-        <a class="card reveal" style="--c:var(--orange)" href="https://sites.google.com/site/fzampirolli/pi-2025-1"><span class="ic">💻</span><div><h3><span class="pt">Processamento da Informação</span><span class="en">Intro to Programming (PI)</span></h3><p><span class="pt">Python, Moodle VPL e um exercício diferente para cada aluno.</span><span class="en">Python, Moodle VPL and a different exercise for each student.</span></p></div></a>
-        <a class="card reveal" style="--c:var(--blue)" href="https://fzampirolli.github.io/pdi-vc/"><span class="ic">🖼️</span><div><h3><span class="pt">Imagens e Visão</span><span class="en">Images & Vision</span></h3><p><span class="pt">Notas abertas, notebooks e o morph.py.</span><span class="en">Open notes, notebooks and morph.py.</span></p></div></a>
-        <a class="card reveal" style="--c:var(--green)" href="https://sites.google.com/site/fzampirolli/bcc-2021-3"><span class="ic">🎮</span><div><h3><span class="pt">Bases Computacionais</span><span class="en">Computational Foundations</span></h3><p><span class="pt">Calouros criando jogos em Python no Colab.</span><span class="en">Freshmen building Python games in Colab.</span></p></div></a>
-        <a class="card reveal" style="--c:var(--violet)" href="https://sites.google.com/site/fzampirolli/"><span class="ic">🗂️</span><div><h3><span class="pt">Todas as disciplinas</span><span class="en">All courses</span></h3><p><span class="pt">Planos, cronogramas e materiais no Google Sites.</span><span class="en">Syllabi, schedules and materials (Portuguese).</span></p></div></a>
+        <a class="card reveal" style="--c:var(--orange)" href="https://sites.google.com/site/fzampirolli/pi-2025-1"><span class="ic"><i class="i i-laptop"></i></span><div><h3><span class="pt">Processamento da Informação</span><span class="en">Intro to Programming (PI)</span></h3><p><span class="pt">Python, Moodle VPL e um exercício diferente para cada aluno.</span><span class="en">Python, Moodle VPL and a different exercise for each student.</span></p></div></a>
+        <a class="card reveal" style="--c:var(--blue)" href="https://fzampirolli.github.io/pdi-vc/"><span class="ic"><i class="i i-image"></i></span><div><h3><span class="pt">Imagens e Visão</span><span class="en">Images & Vision</span></h3><p><span class="pt">Notas abertas, notebooks e o morph.py.</span><span class="en">Open notes, notebooks and morph.py.</span></p></div></a>
+        <a class="card reveal" style="--c:var(--green)" href="https://sites.google.com/site/fzampirolli/bcc-2021-3"><span class="ic"><i class="i i-gamepad"></i></span><div><h3><span class="pt">Bases Computacionais</span><span class="en">Computational Foundations</span></h3><p><span class="pt">Calouros criando jogos em Python no Colab.</span><span class="en">Freshmen building Python games in Colab.</span></p></div></a>
+        <a class="card reveal" style="--c:var(--violet)" href="https://sites.google.com/site/fzampirolli/"><span class="ic"><i class="i i-folder"></i></span><div><h3><span class="pt">Todas as disciplinas</span><span class="en">All courses</span></h3><p><span class="pt">Planos, cronogramas e materiais no Google Sites.</span><span class="en">Syllabi, schedules and materials (Portuguese).</span></p></div></a>
       </div>
     </div>
   </div>
@@ -242,12 +247,13 @@
       <p><span class="pt">Filtre por tema ou busque por palavra. Lista completa no</span><span class="en">Filter by topic or search. Full list on</span> <a href="https://scholar.google.com/citations?user=9jboxEoAAAAJ">Google Scholar</a>.</p>
     </header>
     <div class="pub-tools" id="pubTools">
-      <button type="button" data-f="sel" class="on">⭐ <span class="pt">Destaques</span><span class="en">Selected</span></button>
-      <button type="button" data-f="edu">🎓 <span class="pt">Educação</span><span class="en">Education</span></button>
-      <button type="button" data-f="vis">👁️ <span class="pt">Visão, IA e computação</span><span class="en">Vision, AI & computing</span></button>
+      <button type="button" data-f="sel" class="on"><i class="i i-star"></i> <span class="pt">Destaques</span><span class="en">Selected</span></button>
+      <button type="button" data-f="edu"><i class="i i-cap"></i> <span class="pt">Educação</span><span class="en">Education</span></button>
+      <button type="button" data-f="vis"><i class="i i-eye"></i> <span class="pt">Visão, IA e computação</span><span class="en">Vision, AI & computing</span></button>
       <button type="button" data-f="all"><span class="pt">Todas</span><span class="en">All</span></button>
-      <input type="search" id="pubQ" placeholder="🔎 LLM, GPU, Moodle…" aria-label="Buscar">
+      <input type="search" id="pubQ" placeholder="LLM, GPU, Moodle…" aria-label="Buscar">
     </div>
+    <div class="pub-viz" id="pubViz"></div>
     <div class="publist" id="pubList" aria-live="polite"></div>
   </div>
 </section>
@@ -281,10 +287,10 @@
     </div>
     <!--/AUTO:orientacoes-->
     <!--AUTO:lista-orientacoes-->
-    <div class="or-graf reveal"><div class="or-seg or-gmode" role="group"><button data-g="a" class="on"><span class="pt">🧭 Por área</span><span class="en">🧭 By area</span></button><button data-g="lv"><span class="pt">🎓 Por tipo</span><span class="en">🎓 By type</span></button></div><svg role="img" aria-label="Orientações por área"></svg><div class="rd-tip" hidden></div><p class="or-gleg"><span class="pt">Cada bolinha é um aluno. Toque num grupo para filtrar a lista, ou num aluno para ver o trabalho.</span><span class="en">Each dot is a student. Tap a group to filter the list, or a student to see the thesis.</span></p></div>
+    <div class="or-graf reveal"><div class="or-seg or-gmode" role="group"><button data-g="a" class="on"><span class="pt"><i class="i i-compass"></i> Por área</span><span class="en"><i class="i i-compass"></i> By area</span></button><button data-g="lv"><span class="pt"><i class="i i-cap"></i> Por tipo</span><span class="en"><i class="i i-cap"></i> By type</span></button></div><svg role="img" aria-label="Orientações por área"></svg><div class="rd-tip" hidden></div><p class="or-gleg"><span class="pt">Cada bolinha é um aluno. Toque num grupo para filtrar a lista, ou num aluno para ver o trabalho.</span><span class="en">Each dot is a student. Tap a group to filter the list, or a student to see the thesis.</span></p></div>
     <div class="or-tools">
-      <input type="search" class="or-q" placeholder="🔎 Nome ou tema… / name or topic…" aria-label="Buscar">
-      <div class="or-seg" role="group"><button data-st="" class="on"><span class="pt">Todas</span><span class="en">All</span> <em>69</em></button><button data-st="and" class=""><span class="pt">🌱 Em andamento</span><span class="en">🌱 In progress</span> <em>7</em></button><button data-st="conc" class=""><span class="pt">🎓 Concluídas</span><span class="en">🎓 Completed</span> <em>62</em></button></div>
+      <input type="search" class="or-q" placeholder="Nome ou tema… / name or topic…" aria-label="Buscar">
+      <div class="or-seg" role="group"><button data-st="" class="on"><span class="pt">Todas</span><span class="en">All</span> <em>69</em></button><button data-st="and" class=""><span class="pt"><i class="i i-sprout"></i> Em andamento</span><span class="en"><i class="i i-sprout"></i> In progress</span> <em>7</em></button><button data-st="conc" class=""><span class="pt"><i class="i i-cap"></i> Concluídas</span><span class="en"><i class="i i-cap"></i> Completed</span> <em>62</em></button></div>
       <div class="or-chips" role="group"><button data-lv="doutorado" class="lv-doutorado"><i></i><span class="pt">Doutorado</span><span class="en">PhD</span> <em>2</em></button><button data-lv="mestrado" class="lv-mestrado"><i></i><span class="pt">Mestrado</span><span class="en">MSc</span> <em>14</em></button><button data-lv="especializacao" class="lv-especializacao"><i></i><span class="pt">Especialização</span><span class="en">Specialization</span> <em>8</em></button><button data-lv="tcc" class="lv-tcc"><i></i><span class="pt">TCC</span><span class="en">BSc thesis</span> <em>17</em></button><button data-lv="iniciacao_cientifica" class="lv-iniciacao_cientifica"><i></i><span class="pt">Iniciação científica</span><span class="en">Undergrad research</span> <em>26</em></button><button data-lv="outros" class="lv-outros"><i></i><span class="pt">Outras</span><span class="en">Other</span> <em>2</em></button></div>
       <div class="or-chips per" role="group"><button data-p="p2020">2020 – <em>22</em></button><button data-p="p2010">2010 – 2019 <em>31</em></button><button data-p="p2000">2004 – 2009 <em>16</em></button></div>
       <div class="or-chips ar" role="group"><button data-a="saude" class="ar-saude"><i></i><span class="pt">Saúde e imagens médicas</span><span class="en">Health & medical imaging</span> <em>13</em></button><button data-a="edu" class="ar-edu"><i></i><span class="pt">Educação e avaliação automática</span><span class="en">Education & automated assessment</span> <em>11</em></button><button data-a="robo" class="ar-robo"><i></i><span class="pt">Robótica e veículos autônomos</span><span class="en">Robotics & autonomous vehicles</span> <em>7</em></button><button data-a="ia" class="ar-ia"><i></i><span class="pt">Visão computacional e IA</span><span class="en">Computer vision & AI</span> <em>7</em></button><button data-a="img" class="ar-img"><i></i><span class="pt">Processamento de imagens</span><span class="en">Image processing</span> <em>11</em></button><button data-a="soft" class="ar-soft"><i></i><span class="pt">Engenharia de software e sistemas</span><span class="en">Software engineering & systems</span> <em>17</em></button><button data-a="def" class="ar-def"><i></i><span class="pt">Tema em definição</span><span class="en">Topic being defined</span> <em>3</em></button></div>
@@ -362,8 +368,8 @@
       <li class="oc lv-iniciacao_cientifica" data-st="conc" data-lv="iniciacao_cientifica" data-p="p2000" data-a="img" data-q="lucas padovani trias toolbox de processamento de imagens com jai e beanshell"><div class="oc-top"><span class="lv"><span class="pt">Iniciação científica</span><span class="en">Undergrad research</span></span><span class="oc-yr">2004</span></div><b>Lucas Padovani Trias</b><p>Toolbox de Processamento de Imagens com JAI e BeanShell</p><small>Senac</small></li>
     </ul>
     <p class="or-more"><button class="btn ghost sm" type="button"></button></p>
-    <p class="reveal bancas"><span class="pt">🧑‍⚖️ Bancas: 30 de mestrado, 10 de doutorado, 35 de graduação, 4 de professor titular e 1 de livre-docência.</span><span class="en">🧑‍⚖️ Committees: 30 MSc, 10 PhD, 35 BSc, 4 full-professor and 1 habilitation (livre-docência) boards.</span></p><!--/AUTO:lista-orientacoes-->
-    <p class="reveal" style="text-align:center;margin-top:26px"><a class="btn primary" href="https://vision.ufabc.edu.br/#comece"><span class="pt">🙋 Quero pesquisar no VCAD</span><span class="en">🙋 Join the VCAD Lab</span></a></p>
+    <p class="reveal bancas"><span class="pt"><i class="i i-scale"></i> Bancas: 30 de mestrado, 10 de doutorado, 35 de graduação, 4 de professor titular e 1 de livre-docência.</span><span class="en"><i class="i i-scale"></i> Committees: 30 MSc, 10 PhD, 35 BSc, 4 full-professor and 1 habilitation (livre-docência) boards.</span></p><!--/AUTO:lista-orientacoes-->
+    <p class="reveal" style="text-align:center;margin-top:26px"><a class="btn primary" href="https://vision.ufabc.edu.br/#comece"><span class="pt"><i class="i i-userplus"></i> Quero pesquisar no VCAD</span><span class="en"><i class="i i-userplus"></i> Join the VCAD Lab</span></a></p>
   </div>
 </section>
 
@@ -395,19 +401,19 @@
   <div class="wrap">
     <p class="inst"><span class="pt"><a href="https://www.ufabc.edu.br/">UFABC</a> · <a href="https://cmcc.ufabc.edu.br/">Centro de Matemática, Computação e Cognição</a> · Santo André, SP</span><span class="en"><a href="https://www.ufabc.edu.br/">UFABC</a> · <a href="https://cmcc.ufabc.edu.br/">Center for Mathematics, Computing and Cognition</a> · Santo André, Brazil</span></p>
     <div class="links">
-      <a href="mailto:fzampirolli@ufabc.edu.br">✉️ E-mail</a>
-      <a href="https://scholar.google.com/citations?user=9jboxEoAAAAJ">🎓 Google Scholar</a>
-      <a href="http://lattes.cnpq.br/4127260763254001">🇧🇷 Lattes</a>
-      <a href="https://orcid.org/0000-0002-7707-1793">🟢 ORCID</a>
-      <a href="https://github.com/fzampirolli">🐙 GitHub</a>
-      <a href="https://www.linkedin.com/in/francisco-zampirolli-07195515/">💼 LinkedIn</a>
-      <a href="https://dblp.org/pid/73/4494.html">📚 DBLP</a>
-      <a href="https://www.scopus.com/authid/detail.uri?authorId=6506728718">🔎 Scopus</a>
-      <a href="https://www.webofscience.com/wos/author/record/D-2301-2012">🌐 Web of Science</a>
-      <a href="https://www.researchgate.net/profile/Francisco-Zampirolli">🔬 ResearchGate</a>
-      <a href="https://sig.ufabc.edu.br/sigaa/public/docente/portal.jsf?siape=1600876">🏛️ SIGAA</a>
-      <a href="https://vision.ufabc.edu.br/">👁️ VCAD</a>
-      <a href="https://sites.google.com/site/fzampirolli/">🗂️ <span class="pt">Disciplinas</span><span class="en">Courses</span></a>
+      <a href="mailto:fzampirolli@ufabc.edu.br"><i class="i i-mail"></i> E-mail</a>
+      <a href="https://scholar.google.com/citations?user=9jboxEoAAAAJ"><i class="i i-cap"></i> Google Scholar</a>
+      <a href="http://lattes.cnpq.br/4127260763254001"><i class="i i-idcard"></i> Lattes</a>
+      <a href="https://orcid.org/0000-0002-7707-1793"><i class="i i-orcid"></i> ORCID</a>
+      <a href="https://github.com/fzampirolli"><i class="i i-git"></i> GitHub</a>
+      <a href="https://www.linkedin.com/in/francisco-zampirolli-07195515/"><i class="i i-briefcase"></i> LinkedIn</a>
+      <a href="https://dblp.org/pid/73/4494.html"><i class="i i-book"></i> DBLP</a>
+      <a href="https://www.scopus.com/authid/detail.uri?authorId=6506728718"><i class="i i-search"></i> Scopus</a>
+      <a href="https://www.webofscience.com/wos/author/record/D-2301-2012"><i class="i i-globe"></i> Web of Science</a>
+      <a href="https://www.researchgate.net/profile/Francisco-Zampirolli"><i class="i i-microscope"></i> ResearchGate</a>
+      <a href="https://sig.ufabc.edu.br/sigaa/public/docente/portal.jsf?siape=1600876"><i class="i i-building"></i> SIGAA</a>
+      <a href="https://vision.ufabc.edu.br/"><i class="i i-eye"></i> VCAD</a>
+      <a href="https://sites.google.com/site/fzampirolli/"><i class="i i-folder"></i> <span class="pt">Disciplinas</span><span class="en">Courses</span></a>
     </div>
     <p class="auto-upd" id="autoUpd" tabindex="0" aria-describedby="autoUpdTip">
       <span class="dot"></span><span class="pt">Atualização automática semanal</span><span class="en">Weekly automatic update</span><span class="when"></span>
@@ -416,15 +422,14 @@
         <span class="en"><b>How it works</b>Every Monday at 6 a.m. (Brasília), a GitHub Actions bot reads the <b>Lattes</b> CV (publications, coauthor network, awards, supervisions), <b>SIGAA</b> (classes) and <b>Google Scholar</b> (citations), and republishes the page only if something changed.<br>Awards and supervisions are replaced only by a newer Lattes version. Scholar often blocks bots, so citations are also updated by hand.</span>
       </span>
     </p>
-    <small><span class="pt">Formação: Matemática (UFES, 1992) · Mestrado em Matemática Aplicada (IME-USP, 1997) · Doutorado em Engenharia Elétrica (Unicamp, 2003).</span><span class="en">Education: BSc Mathematics (UFES, 1992) · MSc Applied Mathematics (IME-USP, 1997) · PhD Electrical Engineering (Unicamp, 2003).</span></small>
   </div>
 </section>
 
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets/js/pubs.js?v=c7c15134"></script>
-<script src="assets/js/rede.js?v=f54422bd"></script>
-<script src="assets/js/site.js?v=a8f0926a"></script>
-<script src="assets/js/rede-view.js?v=8b942b39"></script>
+<script src="assets/js/pubs.js?v=5faa4a91"></script>
+<script src="assets/js/rede.js?v=e40c1c9c"></script>
+<script src="assets/js/site.js?v=487b22be"></script>
+<script src="assets/js/rede-view.js?v=91eaa707"></script>
 </body>
 </html>

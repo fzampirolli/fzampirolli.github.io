@@ -26,4 +26,8 @@ Toda segunda-feira o GitHub Actions (`.github/workflows/atualizar.yml`) roda o m
 `gerar.py` pela API e publica se algo mudou. Prêmios e orientações só são trocados quando o
 Lattes enviado ao CNPq é mais novo que o usado no site (comentário `<!-- lattes: ... -->` no
 `index.html`; com RTF vale a data do arquivo). Para rodar na hora: aba Actions → Run workflow.
+Citações e h-index do Google Scholar: o Google bloqueia o GitHub, então um timer semanal neste
+PC roda `scripts/scholar.sh` (instalar: `./scripts/scholar-timer.sh`; remover: `--remover`;
+log: `journalctl --user -u fz-scholar.service`). Se uma fonte quebrar, o workflow termina com
+erro (`gerar.py --estrito`) e o GitHub avisa por e-mail.
 Dados pessoais do RTF (endereço, telefones, nascimento) nunca são lidos para a página.
