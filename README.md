@@ -22,4 +22,8 @@ SIGAA (turmas) e Google Scholar (citações, h-index). Publicações e rede vêm
 pública do Lattes, que mostra a última versão enviada ao CNPq (o RTF não traz coautores nem DOI).
 A rede usa a mesma lógica do vcad-site (`scripts/lattes_rede.py`) e precisa do `networkx`. Reescreve só os blocos `<!--AUTO:...-->` do
 `index.html`, `assets/js/pubs.js` e `assets/js/rede.js`; mostra o diff e pergunta antes do push.
+Toda segunda-feira o GitHub Actions (`.github/workflows/atualizar.yml`) roda o mesmo
+`gerar.py` pela API e publica se algo mudou. Prêmios e orientações só são trocados quando o
+Lattes enviado ao CNPq é mais novo que o usado no site (comentário `<!-- lattes: ... -->` no
+`index.html`; com RTF vale a data do arquivo). Para rodar na hora: aba Actions → Run workflow.
 Dados pessoais do RTF (endereço, telefones, nascimento) nunca são lidos para a página.

@@ -1,4 +1,4 @@
-// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 21/05/2026) em 2026-12-12.
+// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 21/05/2026).
 window.PUBS=[
 {
 "y": 2026,

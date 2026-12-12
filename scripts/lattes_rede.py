@@ -172,9 +172,9 @@ def rede_ego(d, mid, tipos, chaves_membro, nomes_membro):
         for (a, b), w in pares.items():
             G.add_edge(a, b, weight=w)
         comms = greedy_modularity_communities(G, weight="weight")
-        comms = sorted(comms, key=lambda cm: (-sum(lista[pos[x]]["c"] for x in cm), -len(cm)))
+        comms = sorted(comms, key=lambda cm: (-sum(lista[pos[x]]["c"] for x in cm), -len(cm), min(cm)))   # min: desempate estável
         for k, cm in enumerate(comms):
-            membros_cm = sorted((lista[pos[x]] for x in cm), key=lambda r: -r["c"])
+            membros_cm = sorted((lista[pos[x]] for x in cm), key=lambda r: (-r["c"], r["n"]))
             for r in membros_cm:
                 r["k"] = k
             # tema: palavras mais frequentes nos títulos das publicações com essa comunidade

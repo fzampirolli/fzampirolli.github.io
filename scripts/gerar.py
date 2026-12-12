@@ -166,6 +166,10 @@ def orientacoes_rtf(linhas):
 TIPOS_PUB = ("artigos_periodicos", "livros_publicados", "capitulos_livros", "trabalhos_completos_congressos")
 
 
+# data do Lattes que gerou prêmios e orientações do site (comentário no <head> do index.html)
+LATTES_DATA = re.compile(r"<!-- lattes: (\d{4}-\d{2}-\d{2}) \(\w+\) -->")
+
+
 def lattes_api():
     with tempfile.TemporaryDirectory() as tmp:
         return _lattes_api(tmp)
@@ -456,7 +460,7 @@ VCAD = {"0876784307984755": "José Artur Quilici Gonzalez", "9058592189458524": 
         "0302011461580302": "Paulo Sergio Silva Rodrigues", LATTES_ID: "Francisco de Assis Zampirolli"}
 
 
-def rede(cv, hoje):
+def rede(cv):
     """Coautores das publicações do Lattes; comunidades por modularidade (networkx)."""
     if LR.nx is None:
         raise RuntimeError("instale o networkx: pip install networkx")
@@ -483,13 +487,14 @@ def rede(cv, hoje):
         return arte.get(lid) or (C.FOTO.format(id=lid) if tem.get(lid) is not False and lid else "")
     nos = [{"n": t["n"], "c": t["c"], "g": t["g"], "a0": t.get("a0"), "a1": t.get("a1"), "k": t["k"],
             "lattes": t.get("L", ""), "foto": foto(t.get("L", ""))} for t in E["todos"]]
-    out = {"atualizado": hoje.isoformat(), "total": E["total"], "grupos": E["grupos"],
+    # "atualizado" = data do currículo, não do dia (sem commit semanal à toa)
+    out = {"atualizado": ip.get("atualizacao_cv", ""), "total": E["total"], "grupos": E["grupos"],
            "comunidades": [{"k": c["k"], "rotulo": c["rotulo"], "n": c["n"], "temas": c["temas"]} for c in E["comunidades"]],
            "nos": nos, "arestas": E["arestas"]}
     if len(nos) < 10:
         raise RuntimeError("rede: poucos coautores (a API do Lattes mudou?)")
     with open(REDE, "w", encoding="utf-8") as f:
-        f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {ip.get('atualizacao_cv', '?')}) em {out['atualizado']}.\n")
+        f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {out['atualizado']}).\n")
         f.write("window.REDE=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     return out
 
@@ -507,7 +512,7 @@ def versiona(doc):
 def main():
     args = sys.argv[1:]
     rtf = args[args.index("--rtf") + 1] if "--rtf" in args else None
-    doc = open(INDEX, encoding="utf-8").read()
+    doc = orig = open(INDEX, encoding="utf-8").read()
     hoje = date.today()
     resumo = []
 
@@ -520,6 +525,14 @@ def main():
     try:
         L = lattes_rtf(rtf) if rtf else lattes_api()
         log(f"fonte {L['fonte']} ({L['data']}): {len(L['premios'])} prêmios, orientações concluídas {sum(L['conc'][k] for k in ('mestrado','especializacao','tcc','iniciacao_cientifica'))}")
+        # proteção: a API mostra só o que foi enviado ao CNPq; não troca dados mais novos (de um RTF) por mais velhos
+        novo = date.fromtimestamp(os.path.getmtime(rtf)) if rtf else date(*map(int, reversed(L["data"].split("/"))))
+        m = LATTES_DATA.search(doc)
+        atual = date.fromisoformat(m.group(1)) if m else date.min
+        if novo < atual:
+            raise RuntimeError(f"Lattes da {L['fonte']} ({novo}) é mais antigo que o do site ({atual}); "
+                               "envie o currículo ao CNPq ou rode com o RTF")
+        doc = LATTES_DATA.sub(f"<!-- lattes: {novo} ({L['fonte']}) -->", doc) if m else doc.replace("<head>", f"<head>\n<!-- lattes: {novo} ({L['fonte']}) -->", 1)
         doc = troca(doc, "premios", html_premios(L["premios"]) + "    ")
         doc = troca(doc, "orientacoes", html_orientacoes(L))
         if L.get("lista"):
@@ -566,7 +579,7 @@ def main():
     try:
         pubs = publicacoes(API["cv"])
         with open(PUBS, "w", encoding="utf-8") as f:
-            f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {API['data']}) em {hoje:%Y-%m-%d}.\n")
+            f.write(f"// Gerado por scripts/gerar.py a partir do Lattes {LATTES_ID} (currículo de {API['data']}).\n")
             f.write("window.PUBS=" + json.dumps(pubs, ensure_ascii=False, indent=0) + ";\n")
         log(f"{len(pubs)} publicações (periódicos, anais completos, livros e capítulos)")
         resumo.append("publicações")
@@ -575,7 +588,7 @@ def main():
 
     print("Rede de coautoria (Lattes)…")
     try:
-        R = rede(API["cv"], hoje)
+        R = rede(API["cv"])
         log(f"{R['total']} coautores, {len(R['comunidades'])} comunidades")
         resumo.append("rede")
     except Exception as e:
@@ -598,6 +611,9 @@ def main():
       <a class="stat" href="https://sig.ufabc.edu.br/sigaa/public/docente/disciplinas.jsf?siape={SIAPE}" target="_blank" rel="noopener" title="SIGAA"><b data-count="{cur['turmas']}">{cur['turmas']}</b>{bi("turmas na UFABC", "classes taught")}<i class="src">SIGAA ↗</i></a>
       <a class="stat" href="http://lattes.cnpq.br/{LATTES_ID}" target="_blank" rel="noopener" title="Lattes"><b data-count="{cur['orient']}">{cur['orient']}</b>{bi("orientações concluídas", "supervisions completed")}<i class="src">Lattes ↗</i></a>""")
 
+    if versiona(doc) == orig:          # nada mudou (nem pubs.js/rede.js, que entram pelo ?v=): não mexe na data
+        print("Nada mudou.")
+        return
     rod = trecho(doc, "rodape")
     if fonte_cit:
         rod = re.sub(r"Dados de citação do Google Scholar, [a-z]{3}/\d{4}", f"Dados de citação do Google Scholar, {MESES[hoje.month-1]}/{hoje.year}", rod)
