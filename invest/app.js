@@ -1,163 +1,9 @@
-/* Ranking de ações da B3 — versão pública e estática.
-   Mesma lógica do portal local (invest/ranking.py e invest/dividendos.py), rodando no navegador.
-   Preferências e favoritas ficam no localStorage; nada é enviado a servidor algum. */
+/* Ranking de ações da B3 — página principal (ranking, sugestão de carteira, exportação .xlsx). Usa comum.js. */
 "use strict";
-
-// ------------------------------------------------------------------ critérios e perfis
-// chave, rótulo, campo, maior_é_melhor, formato, explicação
-const CRITERIOS = [
-  ["dy", "Dividend Yield", "dy", true, "pct", "Dividendos dos últimos 12 meses ÷ preço. Ex.: 8% = R$ 8 por ano para cada R$ 100. Limitado a 15% na nota para não premiar pagamentos extraordinários."],
-  ["roe", "ROE", "roe", true, "pct", "Retorno sobre o Patrimônio: lucro ÷ patrimônio. Quão bem a empresa remunera o dinheiro dos sócios. Acima de 15% é bom."],
-  ["roic", "ROIC", "roic", true, "pct", "Retorno sobre o capital investido (sócios + dívida). Mede a qualidade do negócio. Não se aplica a bancos."],
-  ["mrg_liq", "Margem líquida", "mrg_liq", true, "pct", "De cada R$ 100 vendidos, quanto vira lucro. Margens altas e estáveis indicam vantagem competitiva."],
-  ["pl", "P/L (barato)", "pl", false, "num", "Preço ÷ Lucro por ação: quantos anos de lucro atual pagariam a ação. Menor = mais barata (muito baixo pode indicar problema)."],
-  ["pvp", "P/VP (barato)", "pvp", false, "num", "Preço ÷ Valor Patrimonial. Abaixo de 1 = negociada por menos que o patrimônio contábil."],
-  ["divida", "Baixa dívida", "div_pl", false, "num", "Dívida líquida ÷ Patrimônio. Quanto menor, mais segura em crises e juros altos. Negativo = mais caixa que dívida."],
-  ["tamanho", "Valor de mercado", "valor_mercado", true, "bi", "Tamanho da empresa (preço × total de ações). Empresas grandes costumam ser mais estáveis."],
-  ["liquidez", "Liquidez", "liquidez", true, "bi", "Volume médio negociado por dia (2 meses). Alta liquidez = fácil comprar/vender sem distorcer o preço."],
-  ["crescimento", "Crescimento", "cresc_rec", true, "pct", "Crescimento da receita nos últimos 5 anos. Empresas que crescem tendem a aumentar dividendos no futuro."],
-];
-const CRIT = Object.fromEntries(CRITERIOS.map(c => [c[0], c]));
-
-const PERFIS = {
-  conservador: { nome: "Conservador (recomendado p/ começar)", desc: "Prioriza segurança: empresas grandes, pouco endividadas, lucrativas e que pagam bons dividendos.",
-    pesos: { dy: 20, roe: 15, roic: 5, mrg_liq: 10, pl: 5, pvp: 5, divida: 15, tamanho: 15, liquidez: 5, crescimento: 5 } },
-  dividendos: { nome: "Dividendos (renda passiva)", desc: "Estratégia 'Barsi': empresas perenes que distribuem muito lucro. Bom para quem quer renda no futuro.",
-    pesos: { dy: 40, roe: 15, roic: 0, mrg_liq: 10, pl: 5, pvp: 5, divida: 10, tamanho: 10, liquidez: 0, crescimento: 5 } },
-  valor: { nome: "Valor (Graham)", desc: "Estratégia de Benjamin Graham: comprar boas empresas quando estão baratas (P/L e P/VP baixos).",
-    pesos: { dy: 10, roe: 10, roic: 5, mrg_liq: 5, pl: 25, pvp: 25, divida: 10, tamanho: 5, liquidez: 5, crescimento: 0 } },
-  qualidade: { nome: "Qualidade (Buffett)", desc: "Negócios excelentes: alta rentabilidade (ROE/ROIC), boas margens e crescimento, mesmo pagando um pouco mais caro.",
-    pesos: { dy: 5, roe: 20, roic: 20, mrg_liq: 15, pl: 5, pvp: 0, divida: 10, tamanho: 5, liquidez: 5, crescimento: 15 } },
-};
-
-const FILTROS_PADRAO = { liq_min: 2e6, vm_min: 5e9, div_max: 1.5, dy_max: 0.25, cresc_min: -0.05 };
-const SETORES_REGULADOS = new Set(["Energia Elétrica", "Água e Saneamento", "Gás", "Telecomunicações"]);
-
-const CRIT_DIV = [
-  ["anos_seguidos", "Anos seguidos pagando", 25, "Quantos anos completos seguidos, até o ano passado, a empresa pagou dividendos. Mostra se ela paga mesmo em crises."],
-  ["dy_medio", "DY médio 5 anos", 30, "Média do dividend yield dos últimos 5 anos completos (dividendo do ano ÷ preço médio do ano)."],
-  ["cresc_div", "Crescimento do dividendo", 15, "Quanto o dividendo por ação cresceu ao ano (média dos 2 últimos anos × de 4 anos antes)."],
-  ["regularidade", "Regularidade", 20, "0 a 100%: quanto o dividendo anual varia nos últimos 5 anos (100% = sempre o mesmo valor)."],
-  ["dy_atual", "DY atual", 10, "Dividend yield dos últimos 12 meses. Peso baixo de propósito: um ano isolado pode enganar."],
-];
-
-// ------------------------------------------------------------------ estado gravado
-const CHAVE = "invest-b3-v1";
-const PADRAO = { perfil: "conservador", pesos: { ...PERFIS.conservador.pesos }, filtros: { ...FILTROS_PADRAO },
-  aba: "geral", setor: "", busca: "", favoritas: [], valor: 10000, n: 8, modo: "igual", base: "geral", porSetor: true, ord: null };
-let E = carregar();
-function carregar() {
-  try {
-    const s = JSON.parse(localStorage.getItem(CHAVE) || "{}");
-    return { ...PADRAO, ...s, pesos: { ...PADRAO.pesos, ...(s.pesos || {}) }, filtros: { ...FILTROS_PADRAO, ...(s.filtros || {}) } };
-  } catch { return structuredClone(PADRAO); }
-}
-function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch { /* modo privado */ } }
-
-// ------------------------------------------------------------------ formatação
-const nf = (d) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const F = {
-  pct: v => v == null ? "—" : nf(1).format(v * 100) + "%",
-  num: (v, d = 2) => v == null ? "—" : nf(d).format(v),
-  brl: v => v == null ? "—" : "R$ " + nf(2).format(v),
-  bi: v => v == null ? "—" : (Math.abs(v) >= 1e9 ? nf(1).format(v / 1e9) + " bi" : nf(0).format(v / 1e6) + " mi"),
-};
-const fmtCrit = (k, v) => v == null ? "—" : (CRIT[k][4] === "pct" ? F.pct(v) : CRIT[k][4] === "bi" ? F.bi(v) : F.num(v));
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ok = v => v != null && Number.isFinite(v);
-const $ = s => document.querySelector(s);
-
-// ------------------------------------------------------------------ cálculo
-function enriquecer(a) {
-  a = { ...a };
-  a.setor = a.setor || "—";
-  a.financeira = [a.mrg_ebit, a.roic, a.liq_corr].every(v => v == null || v === 0);
-  const { pl, pvp, cotacao: p } = a;
-  a.valor_mercado = ok(a.patrimonio) && ok(pvp) && pvp > 0 ? a.patrimonio * pvp : null;
-  const lpa = ok(pl) && pl > 0 && p ? p / pl : null;
-  const vpa = ok(pvp) && pvp > 0 && p ? p / pvp : null;
-  a.graham = lpa && vpa ? Math.sqrt(22.5 * lpa * vpa) : null;
-  const dpa = (a.dy || 0) * (p || 0);
-  a.dpa = dpa || null;
-  a.bazin = dpa ? dpa / 0.06 : null;
-  a.margem_graham = a.graham && p ? a.graham / p - 1 : null;
-  a.margem_bazin = a.bazin && p ? a.bazin / p - 1 : null;
-  if (a.financeira) a.roic = a.mrg_liq = a.div_pl = null;
-  return a;
-}
-
-function filtrar(acoes, f) {
-  let aprov = [];
-  for (const a of acoes) {
-    const lim = SETORES_REGULADOS.has(a.setor) ? f.div_max + 1 : f.div_max;
-    if ((a.liquidez || 0) < f.liq_min) continue;
-    if ((a.valor_mercado || 0) < f.vm_min) continue;
-    if (!((a.pl || 0) > 0 && (a.roe || 0) > 0)) continue;
-    if (ok(a.div_pl) && a.div_pl > lim) continue;
-    if ((a.dy || 0) > f.dy_max) continue;
-    if (ok(a.cresc_rec) && a.cresc_rec < f.cresc_min) continue;
-    aprov.push(a);
-  }
-  const melhor = {};
-  for (const a of aprov) {
-    const r = a.ticker.slice(0, 4);
-    if (!melhor[r] || (a.liquidez || 0) > (melhor[r].liquidez || 0)) melhor[r] = a;
-  }
-  return Object.values(melhor);
-}
-
-function percentis(vals, maiorMelhor) {
-  const idx = vals.map((v, i) => [v, i]).filter(([v]) => ok(v));
-  idx.sort((x, y) => maiorMelhor ? y[0] - x[0] : x[0] - y[0]);
-  const out = vals.map(() => null), n = idx.length;
-  idx.forEach(([, i], pos) => { out[i] = n > 1 ? 1 - pos / (n - 1) : 1; });
-  return out;
-}
-
-function pontuar(acoes, pesos) {
-  acoes = acoes.map(a => ({ ...a, notas: {} }));
-  for (const [k, , campo, maior] of CRITERIOS) {
-    let vals = acoes.map(a => a[campo]);
-    if (k === "dy") vals = vals.map(v => ok(v) ? Math.min(v, 0.15) : v);
-    if (k === "pl" || k === "pvp") vals = vals.map(v => ok(v) && v > 0 ? v : null);
-    percentis(vals, maior).forEach((p, i) => { acoes[i].notas[k] = p; });
-  }
-  for (const a of acoes) {
-    let soma = 0, tot = 0;
-    for (const [k, w] of Object.entries(pesos)) {
-      const p = a.notas[k];
-      if (w && p != null) { soma += w * p; tot += w; }
-    }
-    a.nota = tot ? Math.round(1000 * soma / tot) / 10 : 0;
-    const cand = Object.keys(pesos).filter(k => pesos[k] && a.notas[k] != null).map(k => [a.notas[k], k]).sort((x, y) => y[0] - x[0]);
-    a.fortes = cand.slice(0, 3).filter(([p]) => p >= 0.6).map(([, k]) => k);
-    a.fracos = cand.slice().reverse().slice(0, 2).filter(([p]) => p <= 0.3).map(([, k]) => k);
-  }
-  acoes.sort((x, y) => y.nota - x.nota);
-  acoes.forEach((a, i) => { a.posicao = i + 1; });
-  return acoes;
-}
-
-function rankingDividendos(aprovadas) {
-  const lista = aprovadas.filter(a => a.div).map(a => ({ ...a, ...a.div, dy_atual: a.dy, notas_div: {} }));
-  for (const [k, , , ] of CRIT_DIV) {
-    let vals = lista.map(x => x[k]);
-    if (k === "dy_atual") vals = vals.map(v => ok(v) ? Math.min(v, 0.15) : v);
-    percentis(vals, true).forEach((p, i) => { lista[i].notas_div[k] = p; });
-  }
-  for (const x of lista) {
-    let soma = 0, tot = 0;
-    for (const [k, , w] of CRIT_DIV) { const p = x.notas_div[k]; if (p != null) { soma += w * p; tot += w; } }
-    x.nota_div = Math.round(10 * Math.max(0, (tot ? 100 * soma / tot : 0) - 5 * (x.cortes || 0))) / 10;
-  }
-  lista.sort((x, y) => y.nota_div - x.nota_div);
-  lista.forEach((x, i) => { x.posicao_div = i + 1; });
-  return lista;
-}
 
 // ------------------------------------------------------------------ dados e recálculo
 let DADOS = null, TODAS = [], GERAL = [], DIV = [], SUG = [];
-const PORT = {};  // ticker → objeto completo (para o detalhe)
+const PORT = {};  // ticker → objeto completo
 
 function recalcular() {
   GERAL = pontuar(filtrar(TODAS, E.filtros), E.pesos);
@@ -187,7 +33,7 @@ function desenharPerfis() {
 
 function montarControles() {
   $("#pesos").innerHTML = CRITERIOS.map(([k, rot, , , , desc]) =>
-    `<label class="peso" title="${esc(desc)}"><span>${esc(rot)} <output id="o_${k}"></output></span>
+    `<label class="peso" data-dica="${esc(desc)}"><span>${esc(rot)} <output id="o_${k}"></output></span>
      <input type="range" min="0" max="50" step="5" id="w_${k}" data-peso="${k}"></label>`).join("");
   $("#perfis").addEventListener("click", ev => {
     const b = ev.target.closest("[data-perfil]"); if (!b) return;
@@ -223,13 +69,9 @@ function montarControles() {
   $("#tab-ranking").addEventListener("click", ev => {
     const est = ev.target.closest("[data-fav]");
     if (est) { alternarFav(est.dataset.fav); return; }
-    const tk = ev.target.closest("[data-tk]");
-    if (tk) { mostrarDetalhe(tk.dataset.tk); return; }
     const th = ev.target.closest("th[data-col]");
     if (th) { const c = th.dataset.col; E.ord = E.ord && E.ord[0] === c ? [c, -E.ord[1]] : [c, th.dataset.tipo === "txt" ? 1 : -1]; desenharTabela(); gravar(); }
   });
-  $("#tab-sugestao").addEventListener("click", ev => { const tk = ev.target.closest("[data-tk]"); if (tk) mostrarDetalhe(tk.dataset.tk); });
-  $("#detalhe-fechar").addEventListener("click", () => $("#detalhe").close());
   $("#btn-xlsx").addEventListener("click", exportarXlsx);
   $("#btn-limpar").addEventListener("click", () => { localStorage.removeItem(CHAVE); location.reload(); });
 
@@ -264,15 +106,16 @@ function tag(a, k, forte) {
   const c = CRIT[k], p = a.notas[k];
   const comp = forte ? (p >= 0.995 ? "É a melhor das aprovadas neste critério." : `Melhor que ${Math.floor(p * 100)}% das aprovadas.`)
                      : (p <= 0.005 ? "É a pior das aprovadas neste critério." : `Fica atrás de ${Math.floor((1 - p) * 100)}% das aprovadas.`);
-  return `<span class="tag ${forte ? "tag-good" : "tag-crit"}" title="${esc(`${c[1]}: ${fmtCrit(k, a[c[2]])}${c[3] ? "" : " (menor é melhor)"}. ${comp}`)}">${forte ? "+" : "−"} ${esc(c[1])}</span>`;
+  return `<span class="tag ${forte ? "tag-good" : "tag-crit"}" tabindex="0" data-dica="${esc(`${c[1]} de ${a.ticker}: ${fmtCrit(k, a[c[2]])}${c[3] ? "" : " (aqui, menor é melhor)"}. ${comp} — ${c[5]}`)}">${forte ? "+" : "−"} ${esc(c[1])}</span>`;
 }
 function barras(serie) {
   if (!serie || !serie.length) return "";
   const mx = Math.max(...serie.map(s => s[1])) || 1;
-  return `<span class="barras" title="${esc(serie.map(s => `${s[0]}: R$ ${nf(2).format(s[1])}`).join(" · "))}">`
+  return `<span class="barras" data-dica="${esc(serie.map(s => `${s[0]}: R$ ${nf(2).format(s[1])}`).join(" · "))}">`
     + serie.map(s => `<i style="height:${Math.max(4, 100 * s[1] / mx)}%"${s[1] ? "" : ' class="zero"'}></i>`).join("") + "</span>";
 }
-const celTicker = a => `<td class="tick"><button type="button" class="link" data-tk="${esc(a.ticker)}">${esc(a.ticker)}</button><small>${esc(a.setor)}${a.financeira ? " · financeira" : ""}</small></td>`;
+const linkAcao = t => `<a href="acao.html?t=${encodeURIComponent(t)}">${esc(t)}</a>`;
+const celTicker = a => `<td class="tick">${linkAcao(a.ticker)}<small>${esc(a.setor)}${a.financeira ? " · financeira" : ""}</small></td>`;
 const celFav = a => { const on = E.favoritas.includes(a.ticker);
   return `<td><button type="button" class="estrela ${on ? "on" : ""}" data-fav="${esc(a.ticker)}" title="${on ? "Remover das favoritas" : "Marcar como favorita"}" aria-label="Favorita ${esc(a.ticker)}">${on ? "★" : "☆"}</button></td>`; };
 const celNota = v => `<td><div class="nota"><div class="nota-barra"><i style="width:${v}%"></i></div><b>${nf(0).format(v)}</b></div></td>`;
@@ -299,12 +142,12 @@ function desenharTabela() {
     });
   }
   $("#tab-ranking thead").innerHTML = "<tr>" + cols.map(([c, rot, tipo, cl]) =>
-    `<th class="${cl || ""}" ${tipo ? `data-col="${c}" data-tipo="${tipo}"` : ""}>${esc(rot)}${E.ord && E.ord[0] === c ? (E.ord[1] > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
+    `<th class="${cl || ""}" ${tipo ? `data-col="${c}" data-tipo="${tipo}"` : ""}${DICAS[rot] ? ` data-dica="${esc(DICAS[rot])}" tabindex="0"` : ""}>${esc(rot)}${E.ord && E.ord[0] === c ? (E.ord[1] > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
 
   $("#tab-ranking tbody").innerHTML = lista.length ? lista.map(a => div
     ? `<tr><td class="n pos-rank">${a.posicao_div}</td>${celTicker(a)}${celNota(a.nota_div)}<td class="n">${a.anos_seguidos}</td>
         <td class="n">${F.pct(a.dy_medio)}</td><td class="n">${F.pct(a.cresc_div)}</td><td class="n">${F.pct(a.regularidade)}</td>
-        <td class="n">${F.pct(a.dy_atual)}</td><td class="n">${a.cortes ? `<span class="tag tag-crit">${a.cortes}</span>` : "0"}</td>
+        <td class="n">${F.pct(a.dy_atual)}</td><td class="n">${a.cortes ? `<span class="tag tag-crit" data-dica="${esc(DICAS.Cortes)}">${a.cortes}</span>` : "0"}</td>
         <td>${barras(a.serie)}</td><td class="n">${nf(0).format(a.nota)}</td>${celFav(a)}</tr>`
     : `<tr><td class="n pos-rank">${a.posicao}</td>${celTicker(a)}${celNota(a.nota)}<td class="n">${F.brl(a.cotacao)}</td>
         <td class="n">${F.pct(a.dy)}</td><td class="n">${F.num(a.pl, 1)}</td><td class="n">${F.num(a.pvp)}</td>
@@ -315,7 +158,7 @@ function desenharTabela() {
   const nomePerfil = E.perfil === "personalizado" ? "Personalizado" : PERFIS[E.perfil].nome;
   $("#resumo").innerHTML = div
     ? `<b>${DIV.length}</b> ações aprovadas com histórico de dividendos.`
-    : `Das <b>${TODAS.length}</b> ações da B3, <b>${GERAL.length}</b> passaram nos filtros de segurança. Perfil: <b>${esc(nomePerfil)}</b>. Clique no cabeçalho para ordenar e no código para detalhes.`;
+    : `Das <b>${TODAS.length}</b> ações da B3, <b>${GERAL.length}</b> passaram nos filtros de segurança. Perfil: <b>${esc(nomePerfil)}</b>. Clique no cabeçalho para ordenar e no código para ver o gráfico e os detalhes.`;
 }
 
 // ------------------------------------------------------------------ sugestão de carteira
@@ -351,7 +194,7 @@ function desenharSugestao() {
   SUG = sugerir();
   const tot = SUG.reduce((s, a) => s + a.valor, 0), div = SUG.reduce((s, a) => s + a.div_ano, 0);
   $("#tab-sugestao tbody").innerHTML = SUG.length ? SUG.map(a => `<tr>
-    <td class="tick"><button type="button" class="link" data-tk="${esc(a.ticker)}">${esc(a.ticker)}</button></td><td>${esc(a.setor)}</td>
+    <td class="tick">${linkAcao(a.ticker)}</td><td>${esc(a.setor)}</td>
     <td class="n">${nf(0).format(a.nota_base)}</td><td class="n">${F.brl(a.cotacao)}</td><td class="n"><b>${a.qtd}</b></td>
     <td class="n">${F.brl(a.valor)}</td><td class="n">${F.pct(a.peso)}</td><td class="n">${F.pct(a.dy)}</td><td class="n">${F.brl(a.div_ano)}</td>
     <td class="n">${F.brl(a.graham)}</td><td class="n">${F.brl(a.bazin)}</td></tr>`).join("")
@@ -359,21 +202,6 @@ function desenharSugestao() {
   $("#tab-sugestao tfoot").innerHTML = SUG.length ? `<tr><td colspan="5"><b>Total</b> · sobra ${F.brl(E.valor - tot)}</td><td class="n"><b>${F.brl(tot)}</b></td><td class="n">100%</td>
     <td class="n">${F.pct(tot ? div / tot : null)}</td><td class="n"><b>${F.brl(div)}</b></td><td colspan="2"></td></tr>` : "";
   $("#sug-resumo").textContent = SUG.length ? `${SUG.length} ações · ${F.brl(tot)} · ~${F.brl(div / 12)}/mês em dividendos` : "";
-}
-
-// ------------------------------------------------------------------ detalhe
-function mostrarDetalhe(t) {
-  const a = PORT[t] || enriquecer(TODAS.find(x => x.ticker === t));
-  const linha = (r, v) => `<tr><th>${esc(r)}</th><td class="n">${v}</td></tr>`;
-  $("#detalhe-corpo").innerHTML = `<h2>${esc(a.ticker)} <small class="mini">${esc(a.setor)}</small></h2>
-    <p>Nota geral <b>${a.nota != null ? nf(0).format(a.nota) : "—"}</b> (${a.posicao ? a.posicao + "º" : "—"})${a.nota_div != null ? ` · nota de dividendos <b>${nf(0).format(a.nota_div)}</b> (${a.posicao_div}º)` : ""}</p>
-    <table class="det">${linha("Cotação", F.brl(a.cotacao))}${linha("Preço justo de Graham", F.brl(a.graham) + ` (${F.pct(a.margem_graham)})`)}
-    ${linha("Preço-teto de Bazin", F.brl(a.bazin) + ` (${F.pct(a.margem_bazin)})`)}
-    ${CRITERIOS.map(c => linha(c[1], fmtCrit(c[0], a[c[2]]))).join("")}</table>
-    ${a.div ? `<h3 class="mt">Dividendos por ação (ano)</h3><div class="barras grande">${a.div.serie.map(s =>
-      `<i style="height:${Math.max(3, 100 * s[1] / (Math.max(...a.div.serie.map(x => x[1])) || 1))}%" title="${s[0]}: R$ ${nf(2).format(s[1])}"><span>${String(s[0]).slice(2)}</span></i>`).join("")}</div>` : ""}
-    <p class="mini mt"><a href="https://www.fundamentus.com.br/detalhes.php?papel=${encodeURIComponent(a.ticker)}" target="_blank" rel="noopener noreferrer">Ver no Fundamentus ↗</a></p>`;
-  $("#detalhe").showModal();
 }
 
 // ------------------------------------------------------------------ exportar .xlsx (sem bibliotecas)
@@ -486,5 +314,17 @@ async function iniciar() {
   $("#data-dados").textContent = "Indicadores de " + new Date(DADOS.atualizado).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
   $("#btn-xlsx").disabled = false;
   recalcular();
+  iniciarIbov();
+}
+
+async function iniciarIbov() {
+  try {
+    HIST = await (await fetch("hist/IBOV.json", { cache: "no-cache" })).json();
+  } catch { $("#sec-ibov").hidden = true; return; }
+  const d = HIST.d, [t1, v1] = d[d.length - 1], v0 = d.length > 1 ? d[d.length - 2][1] : null;
+  $("#ibov-valor").textContent = Math.round(v1).toLocaleString("pt-BR") + " pts";
+  if (v0) { const r = v1 / v0 - 1; $("#ibov-var").innerHTML = `<span class="${r > 0 ? "pos" : r < 0 ? "neg" : ""}">${r > 0 ? "+" : ""}${F.pct(r).replace("%", "")}%</span>`; }
+  $("#ibov-data").textContent = "fechamento de " + new Date(t1 * 1000).toLocaleDateString("pt-BR");
+  iniciarGrafico();
 }
 iniciar();

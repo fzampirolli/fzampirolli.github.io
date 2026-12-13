@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ação · Ranking de ações da B3</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="comum.js" defer></script>
+<script src="grafico.js" defer></script>
+<script src="acao.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap topo-in">
+    <div>
+      <p class="mini"><a href="./">← Ranking de ações da B3</a></p>
+      <h1 id="titulo">Carregando…</h1>
+    </div>
+    <div class="topo-acoes">
+      <div><span class="preco-grande" id="preco"></span> <span class="mini" id="preco-data"></span></div>
+      <button class="btn" id="btn-fav" type="button">☆ Marcar como favorita</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="corpo">
+  <div class="grade g-2-1">
+    <section class="cartao" id="sec-grafico">
+      <div class="cartao-titulo">
+        <h2>Preço</h2>
+        <div class="periodos" role="group" aria-label="Período do gráfico">
+          <button type="button" data-periodo="6mo" data-intervalo="1d">6M</button>
+          <button type="button" data-periodo="1y" data-intervalo="1d">1A</button>
+          <button type="button" data-periodo="5y" data-intervalo="1wk" class="ativo">5A</button>
+          <button type="button" data-periodo="10y" data-intervalo="1mo">10A</button>
+          <button type="button" data-periodo="max" data-intervalo="1mo">Máx</button>
+        </div>
+      </div>
+      <div class="grafico" id="grafico" aria-label="Gráfico de preço"></div>
+      <div class="leg-graf">
+        <span tabindex="0" data-dica="Preço de fechamento da ação em cada data (diário em 6M e 1A, semanal em 5A, mensal em 10A e Máx). Não inclui os dividendos pagos."><i style="background:var(--series-1)"></i>Preço</span>
+        <span id="leg-graham" tabindex="0" data-dica="Linha verde tracejada: preço justo de Graham = √(22,5 × lucro por ação × valor patrimonial por ação). Graham aceitava pagar até 15× o lucro e 1,5× o patrimônio (15 × 1,5 = 22,5). Preço abaixo da linha = barata por esse critério; acima = cara. É uma linha reta porque usa o lucro e o patrimônio atuais. Não serve para empresas de alto crescimento ou com ROE muito alto."><i class="leg-tracejada"></i>Preço justo de Graham</span>
+        <span tabindex="0" data-dica="Cada bolinha verde marca a data em que a ação ficou ex-dividendo (quem tinha a ação no dia anterior recebe). Passe o mouse no gráfico perto da bolinha para ver o valor por ação."><i style="background:var(--series-3);height:8px;width:8px;border-radius:50%"></i>Dividendo pago</span>
+        <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel curta (linha laranja): acompanha o movimento recente do preço."><i style="background:var(--series-2)"></i><span id="leg-mmc">MM curta</span></span>
+        <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel longa (linha roxa): referência da tendência de longo prazo. Preço acima dela = tendência de alta; abaixo = de baixa."><i style="background:var(--series-7)"></i><span id="leg-mml">MM longa</span></span>
+        <span data-leg="bb" hidden tabindex="0" data-dica="Faixa azul clara: média de 20 períodos ± 2 desvios-padrão. O preço costuma ficar ~95% do tempo dentro dela."><i style="background:var(--series-1);opacity:.4"></i>Bandas de Bollinger</span>
+      </div>
+      <div class="ta-ctrl" role="group" aria-label="Análise gráfica">
+        <b>Análise gráfica:</b>
+        <label><input type="checkbox" data-ta="mm"> Médias móveis <i class="i" tabindex="0" data-dica="Média dos últimos fechamentos. Curta ≈ 50 pregões e longa ≈ 200 pregões (ajustadas ao intervalo do gráfico). Quando a curta cruza a longa para cima é a “cruz dourada”; para baixo, a “cruz da morte”.">i</i></label>
+        <label><input type="checkbox" data-ta="bb"> Bandas de Bollinger <i class="i" tabindex="0" data-dica="Média de 20 períodos ± 2 desvios-padrão. Bandas largas = volatilidade alta; estreitas = mercado calmo.">i</i></label>
+        <label><input type="checkbox" data-ta="ifr"> IFR (14) <i class="i" tabindex="0" data-dica="Índice de Força Relativa (RSI), de 0 a 100. Acima de 70 = sobrecomprada; abaixo de 30 = sobrevendida.">i</i></label>
+      </div>
+      <div class="grafico grafico-ifr" id="grafico-ifr" aria-label="Índice de Força Relativa" hidden></div>
+      <div class="leitura" id="leitura-tecnica" aria-live="polite"></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Posição no ranking</h2>
+      <div id="rank"></div>
+      <h2 class="mt">Preço justo (estimativas)</h2>
+      <div class="valuation" id="valuation"></div>
+      <p class="mini mt">Margem positiva = preço atual abaixo da estimativa (potencialmente barata). São fórmulas simples: use como ponto de partida, nunca isoladamente.</p>
+    </section>
+  </div>
+
+  <section class="cartao mt" id="sec-div">
+    <h2>Dividendos por ano</h2>
+    <div class="grade g4" id="div-stats"></div>
+    <div class="div-anual" id="div-anual" role="img" aria-label="Dividendo por ação em cada ano"></div>
+    <p class="mini mt">R$ por ação, na data "ex" (dividendos + <abbr data-termo="JCP">JCP</abbr> brutos). Barra clara = ano atual, ainda incompleto. Fonte: Yahoo Finance.</p>
+  </section>
+
+  <section class="cartao mt">
+    <h2>Indicadores fundamentalistas</h2>
+    <div class="ind" id="indicadores"></div>
+    <p class="mini mt">Passe o mouse sobre cada indicador para ver o que ele significa. <span id="fonte"></span></p>
+  </section>
+
+  <div class="aviso mt"><span class="aviso-ic">i</span><div><b>Ferramenta de estudo, não é recomendação de investimento.</b> A posição no ranking usa o perfil e os filtros escolhidos na página principal.</div></div>
+</main>
+<footer class="wrap rodape"><p><a href="./">← Ranking de ações da B3</a></p></footer>
+</body>
+</html>

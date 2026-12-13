@@ -38,6 +38,10 @@ Página pública https://fzampirolli.github.io/invest/ — versão estática do 
 investimentos, **sem nenhum dado pessoal**: ranking de ações da B3 por perfil (Conservador,
 Dividendos, Graham, Buffett ou pesos próprios), ranking pelo histórico de dividendos e sugestão
 de carteira para um valor, exportável em `.xlsx` (gerado no navegador, sem bibliotecas).
+`invest/acao.html?t=PETR4` mostra o gráfico de preços (6M a Máx) com dividendos, preço justo de
+Graham, médias móveis, Bollinger, IFR e leitura técnica, como no portal local. Siglas e termos têm
+explicação ao passar o mouse.
 O cálculo roda no navegador; perfil, pesos, filtros e favoritas ficam no `localStorage`.
-`scripts/invest_dados.py` gera `invest/dados.json` (Fundamentus + Yahoo) e o workflow
+`scripts/invest_dados.py` gera `invest/dados.json` (Fundamentus + Yahoo) e `invest/hist/*.json`
+(preços e dividendos das ações com liquidez ≥ R$ 0,5 mi/dia), e o workflow
 `.github/workflows/invest.yml` o atualiza de segunda a sexta às 19h30.

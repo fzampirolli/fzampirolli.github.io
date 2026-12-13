@@ -3,10 +3,10 @@
 
 Só dados PÚBLICOS de mercado, nenhum dado pessoal:
   - Fundamentus: indicadores de todas as ações da B3 (tabela geral) e o setor de cada uma;
-  - Yahoo Finance: histórico de 10 anos de dividendos das ações com liquidez e lucro.
+  - Yahoo Finance: histórico de preços e dividendos (invest/hist/TICKER.json) das ações com liquidez.
 O ranking (filtros, pesos e notas) é calculado no navegador, a partir deste arquivo.
 
-Uso: python3 scripts/invest_dados.py [--sem-setores] [--sem-dividendos]
+Uso: python3 scripts/invest_dados.py [--sem-setores] [--sem-historico]
 Se uma fonte falhar, reaproveita o que já estava no dados.json anterior.
 """
 import datetime as dt
@@ -23,6 +23,8 @@ import requests
 
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "invest" / "dados.json"
+HIST = RAIZ / "invest" / "hist"
+LIQ_HIST = 500_000
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
 FUND_URL = "https://www.fundamentus.com.br/resultado.php"
@@ -99,18 +101,42 @@ def setores():
     return mapa
 
 
-def hist_dividendos(ticker):
-    r = s.get(YAHOO_CHART.format(ticker), params={"range": "10y", "interval": "1mo", "events": "div"}, timeout=20)
+INDICES = {"IBOV": "%5EBVSP"}  # Ibovespa: ^BVSP no Yahoo
+
+
+def yahoo(ticker, faixa, intervalo):
+    """Fechamentos [[t, preço]] e dividendos [[t, valor]] do Yahoo Finance."""
+    url = YAHOO_CHART.replace("{}.SA", INDICES[ticker]) if ticker in INDICES else YAHOO_CHART.format(ticker)
+    r = s.get(url, params={"range": faixa, "interval": intervalo, "events": "div"}, timeout=20)
     r.raise_for_status()
     res = r.json()["chart"]["result"][0]
-    anos, precos = {}, {}
-    for ev in ((res.get("events") or {}).get("dividends") or {}).values():
-        a = dt.datetime.fromtimestamp(ev["date"], dt.timezone.utc).year
-        anos[a] = anos.get(a, 0.0) + float(ev["amount"] or 0)
     closes = res["indicators"]["quote"][0].get("close") or []
-    for t, c in zip(res.get("timestamp") or [], closes):
-        if c:
-            precos.setdefault(dt.datetime.fromtimestamp(t, dt.timezone.utc).year, []).append(c)
+    casas = lambda v: round(v, 4 if v < 1 else 2)
+    pts = [[t, casas(c)] for t, c in zip(res.get("timestamp") or [], closes) if c]
+    divs = sorted([ev["date"], round(float(ev["amount"] or 0), 6)]
+                  for ev in ((res.get("events") or {}).get("dividends") or {}).values())
+    return pts, divs
+
+
+def historico(ticker):
+    """Séries do gráfico da página da ação (diária 2 anos, semanal 10 anos, mensal desde o início)
+    e dividendos. Os dividendos vêm da mesma consulta do portal local (10 anos, mensal): o Yahoo
+    devolve eventos diferentes conforme o período pedido."""
+    out = {}
+    for chave, faixa, intervalo in (("m", "max", "1mo"), ("d", "2y", "1d"), ("w", "10y", "1wk"), ("_m10", "10y", "1mo")):
+        out[chave], divs = yahoo(ticker, faixa, intervalo)
+        time.sleep(0.3)
+    out["v"] = divs
+    return out
+
+
+def anos_e_precos(h):
+    ano = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).year
+    anos, precos = {}, {}
+    for t, v in h["v"]:
+        anos[ano(t)] = anos.get(ano(t), 0.0) + v
+    for t, c in h["_m10"]:
+        precos.setdefault(ano(t), []).append(c)
     return anos, {k: sum(v) / len(v) for k, v in precos.items()}, (min(precos) if precos else None)
 
 
@@ -181,25 +207,48 @@ def main():
         t = a["ticker"]
         x = {k: (a.get(k) if k == "ticker" else arred(a.get(k))) for k in COLUNAS.values()}
         x["setor"] = mapa_set.get(t) or (ant_acoes.get(t) or {}).get("setor")
-        # histórico de dividendos: só para quem tem chance de passar nos filtros (liquidez e lucro)
+        # métricas de dividendos: só para quem tem chance de passar nos filtros (liquidez e lucro)
         if (a.get("liquidez") or 0) >= 1_000_000 and (a.get("pl") or 0) > 0 and (a.get("dy") or 0) > 0:
             x["div"] = (ant_acoes.get(t) or {}).get("div")
             x["_buscar_div"] = True
+        # gráfico de preços: ações com liquidez mínima de R$ 0,5 mi/dia
+        x["hist"] = (a.get("liquidez") or 0) >= LIQ_HIST
         acoes.append(x)
 
-    if "--sem-dividendos" not in args:
-        alvo = [x for x in acoes if x.get("_buscar_div")]
+    if "--sem-historico" not in args:
+        HIST.mkdir(parents=True, exist_ok=True)
+        alvo = [x for x in acoes if x["hist"]]
         erros = 0
-        for i, x in enumerate(alvo, 1):
+        for x in alvo:
             try:
-                x["div"] = metricas_div(*hist_dividendos(x["ticker"]), ano_ref)
+                h = historico(x["ticker"])
+                if x.get("_buscar_div"):
+                    x["div"] = metricas_div(*anos_e_precos(h), ano_ref)
+                h.pop("_m10")
+                (HIST / f"{x['ticker']}.json").write_text(json.dumps(h, separators=(",", ":")))
             except Exception:
                 erros += 1  # mantém o histórico anterior, se havia
-            time.sleep(0.3)
-        print(f"[dividendos] {len(alvo)} ações, {erros} falhas", flush=True)
+        print(f"[historico] {len(alvo)} ações, {erros} falhas", flush=True)
         if alvo and erros > len(alvo) / 2:
-            falhas.append("dividendos")
+            falhas.append("historico")
+        # índice Ibovespa (gráfico da página inicial)
+        try:
+            h = historico("IBOV")
+            h.pop("_m10")
+            h["v"] = []
+            (HIST / "IBOV.json").write_text(json.dumps(h, separators=(",", ":")))
+        except Exception as e:
+            print(f"[ibovespa] FALHOU: {e}", flush=True)
+            falhas.append("ibovespa")
+        # apaga gráficos de ações que saíram da bolsa
+        vivos = {x["ticker"] for x in acoes} | set(INDICES)
+        for f in HIST.glob("*.json"):
+            if f.stem not in vivos:
+                f.unlink()
     for x in acoes:
+        x["hist"] = x["hist"] and (HIST / f"{x['ticker']}.json").exists()
+        if not x["hist"]:
+            x.pop("hist")
         x.pop("_buscar_div", None)
         if x.get("div"):
             d = x["div"]

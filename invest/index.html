@@ -8,6 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="comum.js" defer></script>
+<script src="grafico.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -25,7 +27,38 @@
 </header>
 
 <main class="wrap">
-  <div class="aviso"><span class="aviso-ic">i</span><div><b>Ferramenta de estudo, não é recomendação de investimento.</b>
+  <section class="cartao" id="sec-ibov">
+    <div class="cartao-titulo">
+      <div>
+        <h2><abbr data-dica="Ibovespa (IBOV): principal índice da B3, uma carteira teórica com as ações mais negociadas, ponderadas pelo valor de mercado. Mostra, em pontos, o comportamento médio da bolsa brasileira.">Ibovespa</abbr> <span class="mini">INDEXBVMF: IBOV</span></h2>
+        <span class="preco-grande" id="ibov-valor"></span> <span id="ibov-var"></span> <span class="mini" id="ibov-data"></span>
+      </div>
+      <div class="periodos" role="group" aria-label="Período do gráfico">
+        <button type="button" data-periodo="6mo" data-intervalo="1d">6M</button>
+        <button type="button" data-periodo="1y" data-intervalo="1d">1A</button>
+        <button type="button" data-periodo="5y" data-intervalo="1wk" class="ativo">5A</button>
+        <button type="button" data-periodo="10y" data-intervalo="1mo">10A</button>
+        <button type="button" data-periodo="max" data-intervalo="1mo">Máx</button>
+      </div>
+    </div>
+    <div class="grafico" id="grafico" data-unidade="pts" aria-label="Gráfico do Ibovespa"></div>
+    <div class="leg-graf">
+      <span tabindex="0" data-dica="Pontuação de fechamento do Ibovespa em cada data (diário em 6M e 1A, semanal em 5A, mensal em 10A e Máx)."><i style="background:var(--series-1)"></i>Ibovespa</span>
+      <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel curta (linha laranja): acompanha o movimento recente do índice."><i style="background:var(--series-2)"></i><span id="leg-mmc">MM curta</span></span>
+      <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel longa (linha roxa): referência da tendência de longo prazo. Índice acima dela = tendência de alta; abaixo = de baixa."><i style="background:var(--series-7)"></i><span id="leg-mml">MM longa</span></span>
+      <span data-leg="bb" hidden tabindex="0" data-dica="Faixa azul clara: média de 20 períodos ± 2 desvios-padrão. O índice costuma ficar ~95% do tempo dentro dela."><i style="background:var(--series-1);opacity:.4"></i>Bandas de Bollinger</span>
+    </div>
+    <div class="ta-ctrl" role="group" aria-label="Análise gráfica">
+      <b>Análise gráfica:</b>
+      <label><input type="checkbox" data-ta="mm"> Médias móveis <i class="i" tabindex="0" data-dica="Média dos últimos fechamentos. Curta ≈ 50 pregões e longa ≈ 200 pregões (ajustadas ao intervalo do gráfico). Quando a curta cruza a longa para cima é a “cruz dourada”; para baixo, a “cruz da morte”.">i</i></label>
+      <label><input type="checkbox" data-ta="bb"> Bandas de Bollinger <i class="i" tabindex="0" data-dica="Média de 20 períodos ± 2 desvios-padrão. Bandas largas = volatilidade alta; estreitas = mercado calmo.">i</i></label>
+      <label><input type="checkbox" data-ta="ifr"> IFR (14) <i class="i" tabindex="0" data-dica="Índice de Força Relativa (RSI), de 0 a 100. Acima de 70 = sobrecomprado; abaixo de 30 = sobrevendido.">i</i></label>
+    </div>
+    <div class="grafico grafico-ifr" id="grafico-ifr" aria-label="Índice de Força Relativa" hidden></div>
+    <div class="leitura" id="leitura-tecnica" aria-live="polite"></div>
+  </section>
+
+  <div class="aviso mt"><span class="aviso-ic">i</span><div><b>Ferramenta de estudo, não é recomendação de investimento.</b>
     Indicadores do Fundamentus (atualizados todo dia útil) e histórico de dividendos do Yahoo Finance. Confira os números antes de investir.</div></div>
 
   <section class="cartao">
@@ -37,12 +70,12 @@
       <div class="pesos" id="pesos"></div>
       <h3 class="mt">Filtros de segurança</h3>
       <div class="form-linha">
-        <label>Liquidez mínima (R$ mi/dia)<input id="f-liq" type="number" step="0.5" min="0"><span class="ajuda">Garante que você consiga vender quando quiser.</span></label>
-        <label>Valor de mercado mín. (R$ bi)<input id="f-vm" type="number" step="0.5" min="0"><span class="ajuda">Empresas maiores tendem a ser mais estáveis.</span></label>
-        <label>Dívida líq./Patrimônio máx.<input id="f-div" type="number" step="0.1" min="0"><span class="ajuda">Energia, saneamento, gás e telecom: +1,0 (receita regulada e previsível).</span></label>
+        <label><span><abbr data-termo="Liquidez">Liquidez</abbr> mínima (R$ mi/dia)</span><input id="f-liq" type="number" step="0.5" min="0"><span class="ajuda">Garante que você consiga vender quando quiser.</span></label>
+        <label><span><abbr data-termo="Valor de mercado">Valor de mercado</abbr> mín. (R$ bi)</span><input id="f-vm" type="number" step="0.5" min="0"><span class="ajuda">Empresas maiores tendem a ser mais estáveis.</span></label>
+        <label><span><abbr data-termo="Dívida líq./Patrimônio">Dívida líq./Patrimônio</abbr> máx.</span><input id="f-div" type="number" step="0.1" min="0"><span class="ajuda">Energia, saneamento, gás e telecom: +1,0 (receita regulada e previsível).</span></label>
         <div><button class="btn btn-sec" id="btn-padrao" type="button">Restaurar padrão</button></div>
       </div>
-      <p class="mini mt">Sempre aplicados: lucro positivo (P/L e ROE &gt; 0), receita sem queda de mais de 5% em 5 anos, DY ≤ 25% (acima disso costuma ser pagamento extraordinário) e um papel por empresa (ex.: PETR3 ou PETR4, o mais negociado).</p>
+      <p class="mini mt">Sempre aplicados: lucro positivo (<abbr data-termo="P/L">P/L</abbr> e <abbr data-termo="ROE">ROE</abbr> &gt; 0), receita sem queda de mais de 5% em 5 anos, <abbr data-termo="DY">DY</abbr> ≤ 25% (acima disso costuma ser pagamento extraordinário) e um papel por empresa (ex.: PETR3 ou PETR4, o mais negociado).</p>
     </details>
   </section>
 
@@ -62,12 +95,12 @@
     </div>
     <div class="tabela-wrap mt">
       <table id="tab-sugestao">
-        <thead><tr><th>Ação</th><th>Setor</th><th class="n">Nota</th><th class="n">Cotação</th><th class="n">Quantidade</th><th class="n">Valor</th><th class="n">% da carteira</th><th class="n">DY</th><th class="n">Dividendos/ano (estim.)</th><th class="n" title="Preço justo de Graham">Graham</th><th class="n" title="Preço-teto de Bazin (6%)">Bazin</th></tr></thead>
+        <thead><tr><th>Ação</th><th>Setor</th><th class="n">Nota</th><th class="n">Cotação</th><th class="n">Quantidade</th><th class="n">Valor</th><th class="n">% da carteira</th><th class="n">DY</th><th class="n">Dividendos/ano (estim.)</th><th class="n">Graham</th><th class="n">Bazin</th></tr></thead>
         <tbody></tbody>
         <tfoot></tfoot>
       </table>
     </div>
-    <p class="mini mt">Quantidade em ações inteiras (mercado fracionário: final F no home broker, ex.: TAEE11F). Use ordens limitadas e compre aos poucos. Dividendos estimados pelo DY dos últimos 12 meses — não é garantia.</p>
+    <p class="mini mt">Quantidade em ações inteiras (mercado fracionário: final F no home broker, ver <abbr data-termo="Quantidade">Quantidade</abbr>, ex.: TAEE11F). Use ordens limitadas e compre aos poucos. Dividendos estimados pelo DY dos últimos 12 meses — não é garantia.</p>
   </section>
 
   <section class="cartao mt">
@@ -82,7 +115,7 @@
         <select id="setor" aria-label="Setor"><option value="">Todos os setores</option></select>
       </div>
     </div>
-    <p class="mini" id="exp-div" hidden>Ações aprovadas nos filtros de segurança, ordenadas pelo histórico de 10 anos. Pesos: anos seguidos pagando 25% · DY médio 5 anos 30% · crescimento do dividendo 15% · regularidade 20% · DY atual 10% · −5 pontos por corte forte (&gt;30%) do dividendo.</p>
+    <p class="mini" id="exp-div" hidden>Ações aprovadas nos filtros de segurança, ordenadas pelo histórico de 10 anos. Pesos: <abbr data-termo="Anos seguidos">anos seguidos pagando</abbr> 25% · <abbr data-termo="DY médio 5a">DY médio 5 anos</abbr> 30% · <abbr data-termo="Cresc. div.">crescimento do dividendo</abbr> 15% · <abbr data-termo="Regularidade">regularidade</abbr> 20% · <abbr data-termo="DY atual">DY atual</abbr> 10% · −5 pontos por corte forte (&gt;30%) do dividendo.</p>
     <div class="tabela-wrap">
       <table id="tab-ranking"><thead></thead><tbody></tbody></table>
     </div>
@@ -100,6 +133,5 @@
   <p><a href="../">← fzampirolli.github.io</a></p>
 </footer>
 
-<dialog id="detalhe"><div id="detalhe-corpo"></div><button class="btn" id="detalhe-fechar" type="button">Fechar</button></dialog>
 </body>
 </html>
