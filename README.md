@@ -31,3 +31,13 @@ PC roda `scripts/scholar.sh` (instalar: `./scripts/scholar-timer.sh`; remover: `
 log: `journalctl --user -u fz-scholar.service`). Se uma fonte quebrar, o workflow termina com
 erro (`gerar.py --estrito`) e o GitHub avisa por e-mail.
 Dados pessoais do RTF (endereço, telefones, nascimento) nunca são lidos para a página.
+
+## Ranking de ações (`invest/`)
+
+Página pública https://fzampirolli.github.io/invest/ — versão estática do portal local de
+investimentos, **sem nenhum dado pessoal**: ranking de ações da B3 por perfil (Conservador,
+Dividendos, Graham, Buffett ou pesos próprios), ranking pelo histórico de dividendos e sugestão
+de carteira para um valor, exportável em `.xlsx` (gerado no navegador, sem bibliotecas).
+O cálculo roda no navegador; perfil, pesos, filtros e favoritas ficam no `localStorage`.
+`scripts/invest_dados.py` gera `invest/dados.json` (Fundamentus + Yahoo) e o workflow
+`.github/workflows/invest.yml` o atualiza de segunda a sexta às 19h30.

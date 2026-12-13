@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking de ações da B3 · longo prazo</title>
+<meta name="description" content="Ranking de ações da B3 para quem investe a longo prazo: filtros de segurança, perfis Conservador, Dividendos, Graham e Buffett, histórico de dividendos e sugestão de carteira exportável em Excel.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap topo-in">
+    <div>
+      <h1>Ranking de ações da B3</h1>
+      <p class="sub">Para quem investe a <b>longo prazo</b> com foco em <b>segurança</b>. Tudo é calculado no seu navegador e suas escolhas ficam gravadas só nele.</p>
+    </div>
+    <div class="topo-acoes">
+      <span class="mini" id="data-dados">Carregando dados…</span>
+      <button class="btn" id="btn-xlsx" type="button" disabled>⬇ Exportar Excel (.xlsx)</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="aviso"><span class="aviso-ic">i</span><div><b>Ferramenta de estudo, não é recomendação de investimento.</b>
+    Indicadores do Fundamentus (atualizados todo dia útil) e histórico de dividendos do Yahoo Finance. Confira os números antes de investir.</div></div>
+
+  <section class="cartao">
+    <h2>1. Escolha um perfil</h2>
+    <div class="perfis" id="perfis"></div>
+    <details class="avancado" id="avancado">
+      <summary>2. Ajustar pesos e filtros (avançado)</summary>
+      <p class="mini mt">Quanto maior o peso, mais o critério influencia a nota. Peso 0 ignora o critério. Mexer em um peso muda o perfil para <b>Personalizado</b>.</p>
+      <div class="pesos" id="pesos"></div>
+      <h3 class="mt">Filtros de segurança</h3>
+      <div class="form-linha">
+        <label>Liquidez mínima (R$ mi/dia)<input id="f-liq" type="number" step="0.5" min="0"><span class="ajuda">Garante que você consiga vender quando quiser.</span></label>
+        <label>Valor de mercado mín. (R$ bi)<input id="f-vm" type="number" step="0.5" min="0"><span class="ajuda">Empresas maiores tendem a ser mais estáveis.</span></label>
+        <label>Dívida líq./Patrimônio máx.<input id="f-div" type="number" step="0.1" min="0"><span class="ajuda">Energia, saneamento, gás e telecom: +1,0 (receita regulada e previsível).</span></label>
+        <div><button class="btn btn-sec" id="btn-padrao" type="button">Restaurar padrão</button></div>
+      </div>
+      <p class="mini mt">Sempre aplicados: lucro positivo (P/L e ROE &gt; 0), receita sem queda de mais de 5% em 5 anos, DY ≤ 25% (acima disso costuma ser pagamento extraordinário) e um papel por empresa (ex.: PETR3 ou PETR4, o mais negociado).</p>
+    </details>
+  </section>
+
+  <section class="cartao mt" id="sec-sugestao">
+    <div class="cartao-titulo">
+      <h2>3. Sugestão de carteira</h2>
+      <span class="mini" id="sug-resumo"></span>
+    </div>
+    <div class="form-linha">
+      <label>Valor a investir (R$)<input id="s-valor" type="number" min="0" step="100"></label>
+      <label>Quantas ações<input id="s-n" type="number" min="1" max="30" step="1"></label>
+      <label>Divisão
+        <select id="s-modo"><option value="igual">Partes iguais</option><option value="nota">Proporcional à nota</option></select></label>
+      <label>Base
+        <select id="s-base"><option value="geral">Ranking pelos indicadores</option><option value="div">Ranking de dividendos</option><option value="fav">Só minhas favoritas ★</option></select></label>
+      <label class="check"><input id="s-setor" type="checkbox"> No máximo 2 por setor</label>
+    </div>
+    <div class="tabela-wrap mt">
+      <table id="tab-sugestao">
+        <thead><tr><th>Ação</th><th>Setor</th><th class="n">Nota</th><th class="n">Cotação</th><th class="n">Quantidade</th><th class="n">Valor</th><th class="n">% da carteira</th><th class="n">DY</th><th class="n">Dividendos/ano (estim.)</th><th class="n" title="Preço justo de Graham">Graham</th><th class="n" title="Preço-teto de Bazin (6%)">Bazin</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p class="mini mt">Quantidade em ações inteiras (mercado fracionário: final F no home broker, ex.: TAEE11F). Use ordens limitadas e compre aos poucos. Dividendos estimados pelo DY dos últimos 12 meses — não é garantia.</p>
+  </section>
+
+  <section class="cartao mt">
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="geral" type="button">Ranking pelos indicadores atuais</button>
+      <button role="tab" data-aba="div" type="button">$ Ranking pelo histórico de dividendos</button>
+    </nav>
+    <div class="cartao-titulo mt">
+      <p class="mini" id="resumo"></p>
+      <div class="filtros-tab">
+        <input type="search" id="busca" placeholder="Filtrar por código ou setor…" aria-label="Filtrar tabela">
+        <select id="setor" aria-label="Setor"><option value="">Todos os setores</option></select>
+      </div>
+    </div>
+    <p class="mini" id="exp-div" hidden>Ações aprovadas nos filtros de segurança, ordenadas pelo histórico de 10 anos. Pesos: anos seguidos pagando 25% · DY médio 5 anos 30% · crescimento do dividendo 15% · regularidade 20% · DY atual 10% · −5 pontos por corte forte (&gt;30%) do dividendo.</p>
+    <div class="tabela-wrap">
+      <table id="tab-ranking"><thead></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="cartao mt">
+    <h2>Como ler</h2>
+    <dl class="glossario" id="glossario"></dl>
+  </section>
+</main>
+
+<footer class="wrap rodape">
+  <p>Código: os dados são gerados por <code>scripts/invest_dados.py</code> (GitHub Actions, dias úteis). Nada do que você digita sai do seu navegador; as preferências ficam no <i>localStorage</i>.
+  <button class="link" id="btn-limpar" type="button">Apagar minhas preferências</button></p>
+  <p><a href="../">← fzampirolli.github.io</a></p>
+</footer>
+
+<dialog id="detalhe"><div id="detalhe-corpo"></div><button class="btn" id="detalhe-fechar" type="button">Fechar</button></dialog>
+</body>
+</html>

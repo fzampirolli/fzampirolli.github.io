@@ -1,0 +1,51 @@
+# Atualiza invest/dados.json (página pública de ranking de ações) nos dias úteis, após o fechamento da B3.
+# Só dados públicos de mercado (Fundamentus e Yahoo Finance). Para rodar na hora: aba Actions → Run workflow.
+name: Atualizar ranking de ações
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # 19h30 de Brasília, segunda a sexta
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-invest
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests lxml
+
+      - name: Gerar dados
+        # sai com código 2 se alguma fonte falhou; o que funcionou é publicado mesmo assim
+        run: python3 scripts/invest_dados.py || echo "FALHOU=1" >> "$GITHUB_ENV"
+
+      - name: Publicar, se mudou
+        run: |
+          git add invest/dados.json
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ranking de ações: dados de $(date +%d/%m/%Y)"
+          git pull --rebase
+          git push
+
+      - name: Avisar se alguma fonte falhou
+        if: env.FALHOU == '1'
+        run: |
+          echo "::error::Alguma fonte falhou (veja o passo 'Gerar dados')."
+          exit 1
