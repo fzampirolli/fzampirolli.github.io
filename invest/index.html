@@ -6,10 +6,11 @@
 <title>Ranking de ações da B3 · longo prazo</title>
 <meta name="description" content="Ranking de ações da B3 para quem investe a longo prazo: filtros de segurança, perfis Conservador, Dividendos, Graham e Buffett, histórico de dividendos e sugestão de carteira exportável em Excel.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="style.css?v=be29a125">
+<script src="tema.js?v=c9ec1544"></script>
+<link rel="stylesheet" href="style.css?v=f3b81b61">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="comum.js?v=d10abd67" defer></script>
-<script src="grafico.js?v=3f1e1cea" defer></script>
+<script src="grafico.js?v=04fe85e0" defer></script>
 <script src="app.js?v=0275a822" defer></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
       <p class="sub">Para quem investe a <b>longo prazo</b> com foco em <b>segurança</b>. Tudo é calculado no seu navegador e suas escolhas ficam gravadas só nele.</p>
     </div>
     <div class="topo-acoes">
+      <button class="btn btn-tema" id="tema" type="button" title="Alternar fundo branco/preto (a escolha fica gravada neste navegador)">◐ Fundo</button>
       <span class="mini" id="data-dados">Carregando dados…</span>
       <button class="btn" id="btn-xlsx" type="button" disabled>⬇ Exportar Excel (.xlsx)</button>
     </div>
@@ -47,12 +49,14 @@
       <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel curta (linha laranja): acompanha o movimento recente do índice."><i style="background:var(--series-2)"></i><span id="leg-mmc">MM curta</span></span>
       <span data-leg="mm" hidden tabindex="0" data-dica="Média móvel longa (linha roxa): referência da tendência de longo prazo. Índice acima dela = tendência de alta; abaixo = de baixa."><i style="background:var(--series-7)"></i><span id="leg-mml">MM longa</span></span>
       <span data-leg="bb" hidden tabindex="0" data-dica="Faixa azul clara: média de 20 períodos ± 2 desvios-padrão. O índice costuma ficar ~95% do tempo dentro dela."><i style="background:var(--series-1);opacity:.4"></i>Bandas de Bollinger</span>
+      <span data-leg="tend" hidden tabindex="0" data-dica="Curva de tendência (linha amarela tracejada): polinômio ajustado aos preços do período. O R² diz quanto da variação ela explica (1 = 100%)."><i class="leg-tend"></i><span id="leg-tend">Tendência</span></span>
     </div>
     <div class="ta-ctrl" role="group" aria-label="Análise gráfica">
       <b>Análise gráfica:</b>
       <label><input type="checkbox" data-ta="mm"> Médias móveis <i class="i" tabindex="0" data-dica="Média dos últimos fechamentos. Curta ≈ 50 pregões e longa ≈ 200 pregões (ajustadas ao intervalo do gráfico). Quando a curta cruza a longa para cima é a “cruz dourada”; para baixo, a “cruz da morte”.">i</i></label>
       <label><input type="checkbox" data-ta="bb"> Bandas de Bollinger <i class="i" tabindex="0" data-dica="Média de 20 períodos ± 2 desvios-padrão. Bandas largas = volatilidade alta; estreitas = mercado calmo.">i</i></label>
       <label><input type="checkbox" data-ta="ifr"> IFR (14) <i class="i" tabindex="0" data-dica="Índice de Força Relativa (RSI), de 0 a 100. Acima de 70 = sobrecomprado; abaixo de 30 = sobrevendido.">i</i></label>
+      <label>Curva de tendência <select data-ta-grau aria-label="Grau da curva de tendência"><option value="0">nenhuma</option><option value="1">1º grau (reta)</option><option value="2">2º grau</option><option value="3">3º grau</option><option value="4">4º grau</option><option value="5">5º grau</option></select> <i class="i" tabindex="0" data-dica="Polinômio ajustado aos preços do período pelos mínimos quadrados. 1º grau = reta (direção geral); graus maiores acompanham as curvas, mas também o ruído. Mostra o passado: não é previsão.">i</i></label>
     </div>
     <div class="grafico grafico-ifr" id="grafico-ifr" aria-label="Índice de Força Relativa" hidden></div>
     <div class="leitura" id="leitura-tecnica" aria-live="polite"></div>

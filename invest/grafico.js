@@ -143,6 +143,28 @@ function ifr(v, n = 14) {  // Índice de Força Relativa (RSI) de Wilder
   return out;
 }
 
+/* Curva de tendência: polinômio de grau 1 a 5 pelos mínimos quadrados.
+   x é reescalado para [-1, 1] para o sistema ficar bem condicionado. */
+function ajustePolinomial(xs, ys, grau) {
+  const n = xs.length; if (n <= grau + 1) return null;
+  const a = xs[0], b = xs[n - 1], u = (x) => b === a ? 0 : 2 * (x - a) / (b - a) - 1;
+  const m = grau + 1, A = Array.from({ length: m }, () => new Array(m + 1).fill(0));
+  for (let i = 0; i < n; i++) {
+    const p = [1]; for (let k = 1; k < m; k++) p.push(p[k - 1] * u(xs[i]));
+    for (let r = 0; r < m; r++) { for (let c = 0; c < m; c++) A[r][c] += p[r] * p[c]; A[r][m] += p[r] * ys[i]; }
+  }
+  for (let c = 0; c < m; c++) {  // eliminação de Gauss com pivoteamento parcial
+    let piv = c; for (let r = c + 1; r < m; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    [A[c], A[piv]] = [A[piv], A[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < m; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= m; k++) A[r][k] -= f * A[c][k]; }
+  }
+  const coef = A.map((linha, r) => linha[m] / linha[r]);
+  const f = (x) => { const t = u(x); let s = 0; for (let k = m - 1; k >= 0; k--) s = s * t + coef[k]; return s; };
+  const aj = xs.map(f), med = ys.reduce((s, y) => s + y, 0) / n;
+  let res = 0, tot = 0; ys.forEach((y, i) => { res += (y - aj[i]) ** 2; tot += (y - med) ** 2; });
+  return { f, aj, r2: tot ? 1 - res / tot : 1 };
+}
 /* ---------- Gráfico de preço (página da ação) ---------- */
 function iniciarGrafico() {
   const g = $("#grafico");
@@ -157,7 +179,7 @@ function iniciarGrafico() {
   const JANELA = { "6mo": ANO / 2, "1y": ANO, "5y": 5 * ANO, "10y": 10 * ANO, "max": Infinity };
   // Médias curta/longa ≈ 50 e 200 pregões em cada intervalo de candle.
   const MM = { "1d": [50, 200, "dias"], "1wk": [10, 40, "semanas"], "1mo": [3, 10, "meses"] };
-  let ta = { mm: true, bb: false, ifr: false };
+  let ta = { mm: true, bb: false, ifr: false, grau: 0 }, tend = null;
   try { Object.assign(ta, JSON.parse(localStorage.getItem("analise-tecnica") || "{}")); } catch (_) { /* padrão */ }
   $$("[data-ta]").forEach((cb) => {
     cb.checked = !!ta[cb.dataset.ta];
@@ -167,6 +189,15 @@ function iniciarGrafico() {
       desenha();
     });
   });
+  const selGrau = $("[data-ta-grau]");
+  if (selGrau) {
+    selGrau.value = String(ta.grau || 0);
+    selGrau.addEventListener("change", () => {
+      ta.grau = +selGrau.value;
+      localStorage.setItem("analise-tecnica", JSON.stringify(ta));
+      desenha();
+    });
+  }
   let ultimo = null, atual = { periodo: "5y", intervalo: "1wk" };
   // séries pré-baixadas pelo GitHub Actions: diária 2 anos (6M, 1A), semanal 10 anos (5A), mensal desde o início (10A, Máx)
   const SERIE = { "6mo": "d", "1y": "d", "5y": "w", "10y": "m", "max": "m" };
@@ -202,6 +233,8 @@ function iniciarGrafico() {
       series.push({ pts: serie(bb.sup), cls: "linha-bb", nome: "Bollinger sup.", corPonto: "var(--series-1)" });
       series.push({ pts: serie(bb.inf), cls: "linha-bb", nome: "Bollinger inf.", corPonto: "var(--series-1)" });
     }
+    tend = ta.grau ? ajustePolinomial(xs, pts.map((p) => p[1]), ta.grau) : null;
+    if (tend) series.push({ pts: xs.map((x, i) => [x, tend.aj[i]]), cls: "linha-tend", nome: `Tendência (${ta.grau}º grau)`, corPonto: "var(--series-4)" });
     graficoLinhas(g, series, {
       fmtY: (y) => emPontos ? (y / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : "R$ " + y.toLocaleString("pt-BR", { maximumFractionDigits: y < 10 ? 2 : 0 }),
       fmtX,
@@ -218,7 +251,8 @@ function iniciarGrafico() {
     });
     $("#leg-mmc").textContent = `MM ${nc} ${un}`;
     $("#leg-mml").textContent = `MM ${nl} ${un}`;
-    $$("[data-leg]").forEach((el) => { el.hidden = !ta[el.dataset.leg]; });
+    $$("[data-leg]").forEach((el) => { el.hidden = el.dataset.leg === "tend" ? !tend : !ta[el.dataset.leg]; });
+    const legT = $("#leg-tend"); if (legT && tend) legT.textContent = `Tendência ${ta.grau}º grau (R² ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })})`;
 
     gIfr.hidden = !ta.ifr;
     if (ta.ifr) {
@@ -288,6 +322,17 @@ function iniciarGrafico() {
       else li("", "Dentro das bandas", `Bandas de Bollinger com largura de ${fmtPct(largura, 1)} do preço (de ${fmtV(bb.inf[n])} a ${fmtV(bb.sup[n])}).`,
         base + `A largura mede a volatilidade: ${fmtPct(largura, 1)} é a distância entre a banda inferior e a superior em relação ao preço médio. ` +
         "Bandas estreitas (abaixo de ~10%) indicam mercado calmo, que muitas vezes antecede um movimento forte; bandas largas indicam mercado agitado. Preço perto da banda inferior ou superior mostra para que lado está a pressão.");
+    }
+    if (tend) {
+      const x1 = xs[xs.length - 1], h = (x1 - xs[0]) * 0.02;
+      const fim = tend.f(x1), anual = (fim - tend.f(x1 - h)) / h * 365.25 * 86400 / fim;
+      const dist = preco / fim - 1;
+      li(anual >= 0 ? "tag-good" : "tag-crit", `Curva de ${ta.grau}º grau`,
+        `R² = ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. No fim do período a curva ${anual >= 0 ? "sobe" : "cai"} ~${fmtPct(Math.abs(anual), 1)} ao ano; preço atual ${fmtPct(Math.abs(dist), 1)} ${dist >= 0 ? "acima" : "abaixo"} dela.`,
+        `Polinômio de ${ta.grau}º grau ajustado aos preços do período mostrado pelos mínimos quadrados (a linha amarela tracejada). ` +
+        "O 1º grau é uma reta: mostra a direção geral. Graus maiores acompanham as curvas do preço, mas se ajustam também ao ruído. " +
+        `O R² (de 0 a 1) diz quanto da variação do preço a curva explica: ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} = ${Math.round(tend.r2 * 100)}%. ` +
+        "A inclinação no fim do período é a mais sensível a novos dados e muda bastante com o grau e com o período escolhido: não use a curva para prever o preço.");
     }
     const vis = v.slice(k0), max = Math.max(...vis), min = Math.min(...vis);
     li("", "Faixa do período", `Mínima ${fmtV(min)} (preço atual ${sobe(preco, min)} acima) e máxima ${fmtV(max)} (preço atual ${sobe(preco, max)} abaixo).`,
