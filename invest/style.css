@@ -47,8 +47,7 @@ h3 { font-size: 1rem; margin: 0 0 8px; }
 .topo { background: var(--surface); border-bottom: 1px solid var(--borda); padding: 18px 0; margin-bottom: 20px; }
 .topo-in { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
 .topo .sub { margin: 4px 0 0; color: var(--texto-2); }
-.topo .atualiza { margin: 8px 0 0; padding: 6px 10px; background: var(--info-fundo); border-radius: var(--raio); font-size: .88rem; color: var(--texto-2); }
-.topo .atualiza b { color: var(--texto); }
+.atualiza { cursor: help; }
 .topo-acoes { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 
 .cartao { background: var(--surface); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 20px; }
@@ -194,7 +193,7 @@ h1 .sub { font-size: 1rem; font-weight: 400; color: var(--texto-2); margin-left:
 .leitura li:hover, .leitura li:focus { background: var(--surface-2); outline: none; }
 
 /* dicas */
-#dica { position: fixed; z-index: 50; pointer-events: none; background: var(--texto); color: var(--surface); padding: 7px 10px; border-radius: 8px; font-size: .8rem; max-width: 320px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+#dica { position: fixed; z-index: 50; pointer-events: none; background: var(--texto); color: var(--surface); padding: 7px 10px; border-radius: 8px; font-size: .8rem; max-width: 380px; line-height: 1.4; white-space: pre-line; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 [data-dica] { cursor: help; }
 .i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: .66rem; font-weight: 700; background: var(--grade); color: var(--texto-2); cursor: help; vertical-align: 1px; font-style: normal; }
 abbr[data-dica], th[data-dica] { text-decoration: underline dotted var(--texto-3); text-underline-offset: 3px; cursor: help; }

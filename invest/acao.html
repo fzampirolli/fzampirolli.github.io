@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <script src="tema.js?v=c9ec1544"></script>
-<link rel="stylesheet" href="style.css?v=41cf6e7b">
+<link rel="stylesheet" href="style.css?v=e1672afa">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="comum.js?v=d10abd67" defer></script>
 <script src="grafico.js?v=85522da2" defer></script>
@@ -23,6 +23,7 @@
     <div class="topo-acoes">
       <button class="btn btn-tema" id="tema" type="button" title="Alternar fundo branco/preto (a escolha fica gravada neste navegador)">◐ Fundo</button>
       <div><span class="preco-grande" id="preco"></span> <span class="mini" id="preco-data"></span></div>
+      <span class="mini atualiza" tabindex="0" data-dica="Como os dados são atualizados:&#10;1. Um robô do GitHub Actions (workflow invest.yml) roda de segunda a sexta às 19h30 de Brasília (cron 30 22 * * 1-5 em UTC). O GitHub pode atrasá-lo alguns minutos.&#10;2. O script Python scripts/invest_dados.py baixa a tabela geral de indicadores de todas as ações do Fundamentus (cotação, P/L, P/VP, DY, ROE…) e o setor de cada uma.&#10;3. Para as ações com liquidez a partir de R$ 0,5 mi/dia e para o Ibovespa, baixa da API pública do Yahoo Finance o histórico de preços e dividendos.&#10;4. Se algo mudou, o robô grava invest/dados.json e invest/hist/*.json no repositório (git commit + push), e o GitHub Pages publica o site em 1 ou 2 minutos.&#10;5. Se uma fonte falhar, o script reaproveita os dados anteriores.&#10;Seu navegador baixa esses arquivos estáticos e calcula tudo localmente; nenhum servidor é consultado em tempo real. Fins de semana e feriados mostram o último pregão.">🔄 Atualiza todo dia útil, ~19h30 <i class="i">i</i></span>
       <button class="btn" id="btn-fav" type="button">☆ Marcar como favorita</button>
     </div>
   </div>
