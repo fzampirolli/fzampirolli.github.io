@@ -47,6 +47,8 @@ h3 { font-size: 1rem; margin: 0 0 8px; }
 .topo { background: var(--surface); border-bottom: 1px solid var(--borda); padding: 18px 0; margin-bottom: 20px; }
 .topo-in { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
 .topo .sub { margin: 4px 0 0; color: var(--texto-2); }
+.topo .atualiza { margin: 8px 0 0; padding: 6px 10px; background: var(--info-fundo); border-radius: var(--raio); font-size: .88rem; color: var(--texto-2); }
+.topo .atualiza b { color: var(--texto); }
 .topo-acoes { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 
 .cartao { background: var(--surface); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 20px; }
