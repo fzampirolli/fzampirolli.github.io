@@ -45,3 +45,10 @@ O cálculo roda no navegador; perfil, pesos, filtros e favoritas ficam no `local
 `scripts/invest_dados.py` gera `invest/dados.json` (Fundamentus + Yahoo) e `invest/hist/*.json`
 (preços e dividendos das ações com liquidez ≥ R$ 0,5 mi/dia), e o workflow
 `.github/workflows/invest.yml` o atualiza de segunda a sexta às 19h30.
+
+## invest/ (ranking público de ações)
+
+`invest/` é a versão **pública** do ranking de ações, gerada por `scripts/invest_dados.py` no GitHub Actions
+(`.github/workflows/invest.yml`) só com dados públicos de mercado. O portal **local** com os investimentos pessoais
+é outro projeto (`~/VSCode/investimentos`, privado) e nada dele vem para cá. Depois de alterar um `.js`/`.css` de
+`invest/`, rode `python3 scripts/invest_versoes.py` para o navegador não usar a versão antiga em cache.
