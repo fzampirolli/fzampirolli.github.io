@@ -40,8 +40,16 @@ function graficoLinhas(cont, series, opts) {
   if (!xs.length) { cont.innerHTML = '<p class="vazio">Sem dados para o período.</p>'; return; }
   let ys = series.flatMap((se) => se.pts.map((p) => p[1])).filter((y) => y != null && isFinite(y));
   (opts.refY || []).forEach((r) => ys.push(r.y));
-  const x0 = xs[0], x1 = xs[xs.length - 1];
+  const x0 = xs[0], xReal = xs[xs.length - 1], x1 = Math.max(xReal, opts.xMax || xReal);
   let yMin = Math.min(...ys), yMax = Math.max(...ys);
+  if (opts.proj) {  // a projeção pode disparar: amplia o eixo y no máximo meia amplitude para cada lado
+    const amp = yMax - yMin, piso = yMin >= 0 ? 0 : -Infinity;
+    opts.proj.pts.forEach(([, y]) => {
+      if (y == null || !isFinite(y)) return;
+      yMin = Math.max(piso, Math.min(yMin, Math.max(y, yMin - amp / 2)));
+      yMax = Math.max(yMax, Math.min(y, yMax + amp / 2));
+    });
+  }
   if (opts.zero) yMin = Math.min(0, yMin);
   const e = opts.yFixo ? { ini: opts.yFixo[0], fim: opts.yFixo[1], ticks: opts.ticksY || opts.yFixo } : escalaBonita(yMin, yMax);
   const X = (x) => m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r);
@@ -71,6 +79,17 @@ function graficoLinhas(cont, series, opts) {
       svg("path", { d, class: opts.banda.cls || "banda" }, s);
     }
   }
+  if (x1 > xReal) {  // faixa da projeção
+    const zx = X(xReal);
+    svg("rect", { x: zx, y: m.t, width: W - m.r - zx, height: H - m.t - m.b, class: "zona-proj" }, s);
+    svg("text", { x: (zx + W - m.r) / 2, y: H - m.b - 6, "text-anchor": "middle", class: "rotulo-proj" }, s).textContent = "projeção";
+  }
+  if (opts.proj) {
+    const id = "corte-" + Math.random().toString(36).slice(2);
+    svg("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, svg("clipPath", { id }, s));
+    const d = opts.proj.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+    svg("path", { d, class: opts.proj.cls, "clip-path": `url(#${id})` }, s);
+  }
   series.forEach((se) => {
     let caneta = false, d = "";
     se.pts.forEach((p) => {
@@ -92,6 +111,14 @@ function graficoLinhas(cont, series, opts) {
   alvo.addEventListener("mousemove", (ev) => {
     const bx = s.getBoundingClientRect();
     const xv = x0 + ((ev.clientX - bx.left) * (W / bx.width) - m.l) / (W - m.l - m.r) * (x1 - x0);
+    if (opts.proj && xv > xReal) {
+      let p = opts.proj.pts[0];
+      opts.proj.pts.forEach((q) => { if (Math.abs(q[0] - xv) < Math.abs(p[0] - xv)) p = q; });
+      mira.setAttribute("x1", X(p[0])); mira.setAttribute("x2", X(p[0])); mira.setAttribute("visibility", "visible");
+      pontos.forEach((c) => c.setAttribute("visibility", "hidden"));
+      mostraDica(opts.proj.fmtTip(p[0], p[1]), ev.clientX, ev.clientY);
+      return;
+    }
     let i = 0, best = Infinity;
     xs.forEach((x, k) => { const d = Math.abs(x - xv); if (d < best) { best = d; i = k; } });
     mira.setAttribute("x1", X(xs[i])); mira.setAttribute("x2", X(xs[i])); mira.setAttribute("visibility", "visible");
@@ -235,9 +262,15 @@ function iniciarGrafico() {
     }
     tend = ta.grau ? ajustePolinomial(xs, pts.map((p) => p[1]), ta.grau) : null;
     if (tend) series.push({ pts: xs.map((x, i) => [x, tend.aj[i]]), cls: "linha-tend", nome: `Tendência (${ta.grau}º grau)`, corPonto: "var(--series-4)" });
+    // projeção: eixo x estendido em 10% do período, com a curva extrapolada
+    const xFim = xs[xs.length - 1], fimProj = tend ? xFim + 0.1 * (xFim - xs[0]) : null;
+    const projPts = tend ? Array.from({ length: 41 }, (_, i) => { const x = xFim + (fimProj - xFim) * i / 40; return [x, tend.f(x)]; }) : null;
     graficoLinhas(g, series, {
       fmtY: (y) => emPontos ? (y / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : "R$ " + y.toLocaleString("pt-BR", { maximumFractionDigits: y < 10 ? 2 : 0 }),
       fmtX,
+      xMax: fimProj,
+      proj: tend ? { pts: projPts, cls: "linha-tend linha-proj",
+        fmtTip: (t, y) => `<b>${new Date(t * 1000).toLocaleDateString("pt-BR")}</b><br>Projeção da curva (${ta.grau}º grau): ${fmtV(y)}<br><small>extrapolação do passado, não é previsão</small>` } : null,
       refY: graham ? [{ y: graham, cls: "linha-3", rotulo: "Preço justo de Graham " + fmtV(graham) }] : [],
       banda: ta.bb ? { sup: serie(bb.sup), inf: serie(bb.inf) } : null,
       marcas: divs.map(([t, y]) => [t, y]),
@@ -257,7 +290,7 @@ function iniciarGrafico() {
     gIfr.hidden = !ta.ifr;
     if (ta.ifr) {
       graficoLinhas(gIfr, [{ pts: serie(rsi), cls: "linha-ifr", nome: "IFR", corPonto: "var(--series-5)" }], {
-        yFixo: [0, 100], ticksY: [0, 30, 70, 100], fmtY: (y) => String(y), fmtX,
+        yFixo: [0, 100], ticksY: [0, 30, 70, 100], fmtY: (y) => String(y), fmtX, xMax: fimProj,
         refY: [{ y: 30, cls: "ref-ifr" }, { y: 70, cls: "ref-ifr" }],
         fmtTip: (t, [r]) => `<b>${new Date(t * 1000).toLocaleDateString("pt-BR")}</b><br>IFR(14): ${r == null ? "—" : r.toFixed(0)}`,
       });
@@ -325,14 +358,14 @@ function iniciarGrafico() {
     }
     if (tend) {
       const x1 = xs[xs.length - 1], h = (x1 - xs[0]) * 0.02;
-      const fim = tend.f(x1), anual = (fim - tend.f(x1 - h)) / h * 365.25 * 86400 / fim;
+      const xp = x1 + 0.1 * (x1 - xs[0]), fim = tend.f(x1), anual = (fim - tend.f(x1 - h)) / h * 365.25 * 86400 / fim;
       const dist = preco / fim - 1;
       li(anual >= 0 ? "tag-good" : "tag-crit", `Curva de ${ta.grau}º grau`,
-        `R² = ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. No fim do período a curva ${anual >= 0 ? "sobe" : "cai"} ~${fmtPct(Math.abs(anual), 1)} ao ano; preço atual ${fmtPct(Math.abs(dist), 1)} ${dist >= 0 ? "acima" : "abaixo"} dela.`,
+        `R² = ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. No fim do período a curva ${anual >= 0 ? "sobe" : "cai"} ~${fmtPct(Math.abs(anual), 1)} ao ano; preço atual ${fmtPct(Math.abs(dist), 1)} ${dist >= 0 ? "acima" : "abaixo"} dela. Projeção para ${dataBR(xp)}: ${fmtV(tend.f(xp))}.`,
         `Polinômio de ${ta.grau}º grau ajustado aos preços do período mostrado pelos mínimos quadrados (a linha amarela tracejada). ` +
         "O 1º grau é uma reta: mostra a direção geral. Graus maiores acompanham as curvas do preço, mas se ajustam também ao ruído. " +
         `O R² (de 0 a 1) diz quanto da variação do preço a curva explica: ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} = ${Math.round(tend.r2 * 100)}%. ` +
-        "A inclinação no fim do período é a mais sensível a novos dados e muda bastante com o grau e com o período escolhido: não use a curva para prever o preço.");
+        "A projeção continua a curva por mais 10% do período (faixa sombreada). A inclinação no fim do período é a mais sensível a novos dados e muda bastante com o grau e com o período escolhido: não use a curva para prever o preço.");
     }
     const vis = v.slice(k0), max = Math.max(...vis), min = Math.min(...vis);
     li("", "Faixa do período", `Mínima ${fmtV(min)} (preço atual ${sobe(preco, min)} acima) e máxima ${fmtV(max)} (preço atual ${sobe(preco, max)} abaixo).`,
