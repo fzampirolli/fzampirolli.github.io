@@ -97,7 +97,10 @@ tfoot td { border-top: 2px solid var(--borda); background: var(--surface-2); }
 .neg { color: var(--critical-texto); }
 .pos-rank { color: var(--texto-3); }
 .tick .link { font-weight: 700; text-decoration: none; }
-.tick small { display: block; color: var(--texto-3); font-size: .75rem; }
+.tick small { display: block; color: var(--texto-3); font-size: .75rem; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+td.dest { white-space: normal; min-width: 170px; }
+td.dest .tag { white-space: nowrap; margin-bottom: 2px; }
+.col-fav { width: 1%; padding-left: 2px; padding-right: 2px; text-align: center; }
 .vazio { text-align: center; padding: 30px; color: var(--texto-2); white-space: normal; }
 .nota { display: flex; align-items: center; gap: 8px; min-width: 100px; }
 .nota-barra { flex: 1; height: 8px; background: var(--borda); border-radius: 4px; overflow: hidden; }
@@ -195,3 +198,11 @@ h1 .sub { font-size: 1rem; font-weight: 400; color: var(--texto-2); margin-left:
 abbr[data-dica], th[data-dica] { text-decoration: underline dotted var(--texto-3); text-underline-offset: 3px; cursor: help; }
 .peso[data-dica] span { cursor: help; }
 .ta-ctrl input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+
+/* Tabelas do ranking compactas: cabem na tela sem rolar para o lado (estrela logo após a posição) */
+#tab-ranking th, #tab-dividendos th { white-space: normal; vertical-align: bottom; }
+#tab-ranking th, #tab-ranking td, #tab-dividendos th, #tab-dividendos td { padding-left: 6px; padding-right: 6px; }
+#tab-ranking .nota, #tab-dividendos .nota { min-width: 76px; gap: 5px; }
+#tab-ranking .tick small, #tab-dividendos .tick small { max-width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tab-ranking th.col-destaques, #tab-ranking td.dest { min-width: 0; }
+#tab-ranking td.dest .tag { display: table; margin: 1px 0; font-size: .7rem; white-space: nowrap; }

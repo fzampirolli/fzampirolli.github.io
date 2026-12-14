@@ -90,15 +90,15 @@ function alternarFav(t) {
 
 // ------------------------------------------------------------------ tela: tabela
 const COLS_GERAL = [
-  ["posicao", "#", "num", "n"], ["ticker", "Ação", "txt"], ["nota", "Nota", "num"], ["cotacao", "Cotação", "num", "n"],
+  ["posicao", "#", "num", "n"], ["_fav", "", null, "col-fav"], ["ticker", "Ação", "txt"], ["nota", "Nota", "num"], ["cotacao", "Cotação", "num", "n"],
   ["dy", "DY", "num", "n"], ["pl", "P/L", "num", "n"], ["pvp", "P/VP", "num", "n"], ["margem_graham", "Margem Graham", "num", "n"],
   ["margem_bazin", "Margem Bazin", "num", "n"], ["roe", "ROE", "num", "n"], ["div_pl", "Dív/PL", "num", "n"],
-  ["valor_mercado", "Tamanho", "num", "n"], ["_dest", "Destaques"], ["_fav", ""],
+  ["valor_mercado", "Tamanho", "num", "n"], ["_dest", "Destaques"],
 ];
 const COLS_DIV = [
-  ["posicao_div", "#", "num", "n"], ["ticker", "Ação", "txt"], ["nota_div", "Nota div.", "num"], ["anos_seguidos", "Anos seguidos", "num", "n"],
+  ["posicao_div", "#", "num", "n"], ["_fav", "", null, "col-fav"], ["ticker", "Ação", "txt"], ["nota_div", "Nota div.", "num"], ["anos_seguidos", "Anos seguidos", "num", "n"],
   ["dy_medio", "DY médio 5a", "num", "n"], ["cresc_div", "Cresc. div.", "num", "n"], ["regularidade", "Regularidade", "num", "n"],
-  ["dy_atual", "DY atual", "num", "n"], ["cortes", "Cortes", "num", "n"], ["_serie", "Dividendo por ação (10 anos)"], ["nota", "Nota geral", "num", "n"], ["_fav", ""],
+  ["dy_atual", "DY atual", "num", "n"], ["cortes", "Cortes", "num", "n"], ["_serie", "Dividendo por ação (10 anos)"], ["nota", "Nota geral", "num", "n"],
 ];
 
 function margem(v) { return `<td class="n ${v == null ? "" : v > 0 ? "pos" : "neg"}">${F.pct(v)}</td>`; }
@@ -115,9 +115,9 @@ function barras(serie) {
     + serie.map(s => `<i style="height:${Math.max(4, 100 * s[1] / mx)}%"${s[1] ? "" : ' class="zero"'}></i>`).join("") + "</span>";
 }
 const linkAcao = t => `<a href="acao.html?t=${encodeURIComponent(t)}">${esc(t)}</a>`;
-const celTicker = a => `<td class="tick">${linkAcao(a.ticker)}<small>${esc(a.setor)}${a.financeira ? " · financeira" : ""}</small></td>`;
+const celTicker = a => `<td class="tick">${linkAcao(a.ticker)}<small title="${esc(a.setor)}">${esc(a.setor)}${a.financeira ? " · financeira" : ""}</small></td>`;
 const celFav = a => { const on = E.favoritas.includes(a.ticker);
-  return `<td><button type="button" class="estrela ${on ? "on" : ""}" data-fav="${esc(a.ticker)}" title="${on ? "Remover das favoritas" : "Marcar como favorita"}" aria-label="Favorita ${esc(a.ticker)}">${on ? "★" : "☆"}</button></td>`; };
+  return `<td class="col-fav"><button type="button" class="estrela ${on ? "on" : ""}" data-fav="${esc(a.ticker)}" title="${on ? "Remover das favoritas" : "Marcar como favorita"}" aria-label="Favorita ${esc(a.ticker)}">${on ? "★" : "☆"}</button></td>`; };
 const celNota = v => `<td><div class="nota"><div class="nota-barra"><i style="width:${v}%"></i></div><b>${nf(0).format(v)}</b></div></td>`;
 
 function desenharTabela() {
@@ -145,14 +145,14 @@ function desenharTabela() {
     `<th class="${cl || ""}" ${tipo ? `data-col="${c}" data-tipo="${tipo}"` : ""}${DICAS[rot] ? ` data-dica="${esc(DICAS[rot])}" tabindex="0"` : ""}>${esc(rot)}${E.ord && E.ord[0] === c ? (E.ord[1] > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
 
   $("#tab-ranking tbody").innerHTML = lista.length ? lista.map(a => div
-    ? `<tr><td class="n pos-rank">${a.posicao_div}</td>${celTicker(a)}${celNota(a.nota_div)}<td class="n">${a.anos_seguidos}</td>
+    ? `<tr><td class="n pos-rank">${a.posicao_div}</td>${celFav(a)}${celTicker(a)}${celNota(a.nota_div)}<td class="n">${a.anos_seguidos}</td>
         <td class="n">${F.pct(a.dy_medio)}</td><td class="n">${F.pct(a.cresc_div)}</td><td class="n">${F.pct(a.regularidade)}</td>
         <td class="n">${F.pct(a.dy_atual)}</td><td class="n">${a.cortes ? `<span class="tag tag-crit" data-dica="${esc(DICAS.Cortes)}">${a.cortes}</span>` : "0"}</td>
-        <td>${barras(a.serie)}</td><td class="n">${nf(0).format(a.nota)}</td>${celFav(a)}</tr>`
-    : `<tr><td class="n pos-rank">${a.posicao}</td>${celTicker(a)}${celNota(a.nota)}<td class="n">${F.brl(a.cotacao)}</td>
+        <td>${barras(a.serie)}</td><td class="n">${nf(0).format(a.nota)}</td></tr>`
+    : `<tr><td class="n pos-rank">${a.posicao}</td>${celFav(a)}${celTicker(a)}${celNota(a.nota)}<td class="n">${F.brl(a.cotacao)}</td>
         <td class="n">${F.pct(a.dy)}</td><td class="n">${F.num(a.pl, 1)}</td><td class="n">${F.num(a.pvp)}</td>
         ${margem(a.margem_graham)}${margem(a.margem_bazin)}<td class="n">${F.pct(a.roe)}</td><td class="n">${F.num(a.div_pl)}</td>
-        <td class="n">${F.bi(a.valor_mercado)}</td><td>${a.fortes.slice(0, 2).map(k => tag(a, k, true)).join("")}${a.fracos.slice(0, 1).map(k => tag(a, k, false)).join("")}</td>${celFav(a)}</tr>`).join("")
+        <td class="n">${F.bi(a.valor_mercado)}</td><td class="dest">${a.fortes.slice(0, 2).map(k => tag(a, k, true)).join("")}${a.fracos.slice(0, 1).map(k => tag(a, k, false)).join("")}</td></tr>`).join("")
     : `<tr><td colspan="${cols.length}" class="vazio"><b>Nenhuma ação atende a esses filtros.</b> Tente afrouxar a liquidez mínima ou o valor de mercado.</td></tr>`;
 
   const nomePerfil = E.perfil === "personalizado" ? "Personalizado" : PERFIS[E.perfil].nome;
