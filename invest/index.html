@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css?v=7493d70b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b64be'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script src="comum.js?v=d10abd67" defer></script>
-<script src="grafico.js?v=cf54bf40" defer></script>
+<script src="grafico.js?v=85522da2" defer></script>
 <script src="app.js?v=0275a822" defer></script>
 </head>
 <body>
@@ -56,7 +56,7 @@
       <label><input type="checkbox" data-ta="mm"> Médias móveis <i class="i" tabindex="0" data-dica="Média dos últimos fechamentos. Curta ≈ 50 pregões e longa ≈ 200 pregões (ajustadas ao intervalo do gráfico). Quando a curta cruza a longa para cima é a “cruz dourada”; para baixo, a “cruz da morte”.">i</i></label>
       <label><input type="checkbox" data-ta="bb"> Bandas de Bollinger <i class="i" tabindex="0" data-dica="Média de 20 períodos ± 2 desvios-padrão. Bandas largas = volatilidade alta; estreitas = mercado calmo.">i</i></label>
       <label><input type="checkbox" data-ta="ifr"> IFR (14) <i class="i" tabindex="0" data-dica="Índice de Força Relativa (RSI), de 0 a 100. Acima de 70 = sobrecomprado; abaixo de 30 = sobrevendido.">i</i></label>
-      <label>Curva de tendência <select data-ta-grau aria-label="Grau da curva de tendência"><option value="0">nenhuma</option><option value="1">1º grau (reta)</option><option value="2">2º grau</option><option value="3">3º grau</option><option value="4">4º grau</option><option value="5">5º grau</option></select> <i class="i" tabindex="0" data-dica="Polinômio ajustado aos preços do período pelos mínimos quadrados. 1º grau = reta (direção geral); graus maiores acompanham as curvas, mas também o ruído. Mostra o passado: não é previsão.">i</i></label>
+      <label>Curva de tendência <select data-ta-grau aria-label="Grau da curva de tendência"><option value="0">nenhuma</option><option value="1">1º grau (reta)</option><option value="2">2º grau</option><option value="3">3º grau</option><option value="4">4º grau</option><option value="5">5º grau</option><option value="6">6º grau</option><option value="7">7º grau</option><option value="8">8º grau</option><option value="9">9º grau</option><option value="10">10º grau</option></select> <i class="i" tabindex="0" data-dica="Polinômio ajustado aos preços do período pelos mínimos quadrados. 1º grau = reta (direção geral); graus maiores (até 10) acompanham as curvas, mas também o ruído, e a projeção deles dispara facilmente. Mostra o passado: não é previsão.">i</i></label>
     </div>
     <div class="grafico grafico-ifr" id="grafico-ifr" aria-label="Índice de Força Relativa" hidden></div>
     <div class="leitura" id="leitura-tecnica" aria-live="polite"></div>

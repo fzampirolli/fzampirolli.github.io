@@ -170,14 +170,17 @@ function ifr(v, n = 14) {  // Índice de Força Relativa (RSI) de Wilder
   return out;
 }
 
-/* Curva de tendência: polinômio de grau 1 a 5 pelos mínimos quadrados.
-   x é reescalado para [-1, 1] para o sistema ficar bem condicionado. */
+/* Curva de tendência: polinômio de grau 1 a 10 pelos mínimos quadrados.
+   x é reescalado para [-1, 1] e a base é a de Chebyshev (T0, T1, …), para o sistema ficar bem condicionado até o 10º grau. */
+function cheb(t, m) {  // T0..T(m-1) em t: T(k) = 2t·T(k-1) − T(k-2)
+  const b = [1, t].slice(0, m); for (let k = 2; k < m; k++) b.push(2 * t * b[k - 1] - b[k - 2]); return b;
+}
 function ajustePolinomial(xs, ys, grau) {
   const n = xs.length; if (n <= grau + 1) return null;
   const a = xs[0], b = xs[n - 1], u = (x) => b === a ? 0 : 2 * (x - a) / (b - a) - 1;
   const m = grau + 1, A = Array.from({ length: m }, () => new Array(m + 1).fill(0));
   for (let i = 0; i < n; i++) {
-    const p = [1]; for (let k = 1; k < m; k++) p.push(p[k - 1] * u(xs[i]));
+    const p = cheb(u(xs[i]), m);
     for (let r = 0; r < m; r++) { for (let c = 0; c < m; c++) A[r][c] += p[r] * p[c]; A[r][m] += p[r] * ys[i]; }
   }
   for (let c = 0; c < m; c++) {  // eliminação de Gauss com pivoteamento parcial
@@ -187,7 +190,7 @@ function ajustePolinomial(xs, ys, grau) {
     for (let r = 0; r < m; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= m; k++) A[r][k] -= f * A[c][k]; }
   }
   const coef = A.map((linha, r) => linha[m] / linha[r]);
-  const f = (x) => { const t = u(x); let s = 0; for (let k = m - 1; k >= 0; k--) s = s * t + coef[k]; return s; };
+  const f = (x) => cheb(u(x), m).reduce((s, b, k) => s + coef[k] * b, 0);
   const aj = xs.map(f), med = ys.reduce((s, y) => s + y, 0) / n;
   let res = 0, tot = 0; ys.forEach((y, i) => { res += (y - aj[i]) ** 2; tot += (y - med) ** 2; });
   return { f, aj, r2: tot ? 1 - res / tot : 1 };
@@ -361,7 +364,7 @@ function iniciarGrafico() {
       const xp = x1 + 0.1 * (x1 - xs[0]), fim = tend.f(x1), anual = (fim - tend.f(x1 - h)) / h * 365.25 * 86400 / fim;
       const dist = preco / fim - 1;
       li(anual >= 0 ? "tag-good" : "tag-crit", `Curva de ${ta.grau}º grau`,
-        `R² = ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. No fim do período a curva ${anual >= 0 ? "sobe" : "cai"} ~${fmtPct(Math.abs(anual), 1)} ao ano; preço atual ${fmtPct(Math.abs(dist), 1)} ${dist >= 0 ? "acima" : "abaixo"} dela. Projeção para ${dataBR(xp)}: ${fmtV(tend.f(xp))}.`,
+        `R² = ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}. No fim do período a curva ${anual >= 0 ? "sobe" : "cai"} ~${fmtPct(Math.abs(anual), 1)} ao ano; preço atual ${fmtPct(Math.abs(dist), 1)} ${dist >= 0 ? "acima" : "abaixo"} dela. Projeção para ${dataBR(xp)}: ${fmtV(tend.f(xp))}${tend.f(xp) <= 0 || Math.abs(tend.f(xp) / fim - 1) > 0.5 ? " — a extrapolação disparou (comum em graus altos): desconsidere" : ""}.`,
         `Polinômio de ${ta.grau}º grau ajustado aos preços do período mostrado pelos mínimos quadrados (a linha amarela tracejada). ` +
         "O 1º grau é uma reta: mostra a direção geral. Graus maiores acompanham as curvas do preço, mas se ajustam também ao ruído. " +
         `O R² (de 0 a 1) diz quanto da variação do preço a curva explica: ${tend.r2.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} = ${Math.round(tend.r2 * 100)}%. ` +
