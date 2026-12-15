@@ -13,6 +13,10 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://fzampirolli.github.io"
 FZ = "Zampirolli, Francisco de Assis"
 
+WILEY = ("This is the accepted version of the following article: {cite}, which has been published in final form at "
+         "https://doi.org/{doi}. This article may be used for non-commercial purposes in accordance with the Wiley "
+         "Self-Archiving Policy (https://authorservices.wiley.com/author-resources/Journal-Authors/licensing-open-access/open-access/self-archiving.html).")
+
 PUBS = [
     {
         "slug": "2023-mctest-livro",
@@ -62,6 +66,88 @@ PUBS = [
 }""",
     },
     {
+        "slug": "2021-cae-automated-assessment",
+        "tipo": "periodico",
+        "titulo": "An experience of automated assessment in a large-scale introduction programming course",
+        "autores": ["Zampirolli, Francisco A.", "Borovina Josko, João M.", "Venero, Mirtha L. F.", "Kobayashi, Guiou",
+                    "Fraga, Francisco J.", "Goya, Denise", "Savegnago, Heitor R."],
+        "data": "2021",
+        "revista": "Computer Applications in Engineering Education",
+        "volume": "29", "numero": "5", "pag_ini": "1284", "pag_fim": "1299",
+        "doi": "10.1002/cae.22385",
+        "lingua": "en",
+        "pdf": "zampirolli2021-automated-assessment-cae-aceita.pdf",
+        "selo": "Author's accepted manuscript",
+        "nota": WILEY.format(cite="Zampirolli, F. A., Borovina Josko, J. M., Venero, M. L. F., Kobayashi, G., Fraga, F. J., Goya, D., & Savegnago, H. R. (2021). An experience of automated assessment in a large-scale introduction programming course. Computer Applications in Engineering Education, 29(5), 1284–1299", doi="10.1002/cae.22385"),
+        "palavras": "automated assessment; parameterized assessment; CS1; computer science education; MCTest; Moodle; VPL",
+        "resumo_en": (
+            "The 2020 pandemic imposed new demands on teaching practices to support student's distance learning "
+            "process. In this context, Automated Assessment (AA) is a pivotal resource that offers immediate and "
+            "automatic feedback on students' programming tasks. Although the literature provides several "
+            "contributions regarding AA of Programming Exercises (PE), very few of them discuss the automatic "
+            "generation of personalized PE. This work reports our experience in applying a new proposal for AA-PE "
+            "in an Introduction to Programming (IP) course for a large group of students. This proposal key feature "
+            "is the ability to apply AA-PE and parameterized unified Exams to different programming languages by "
+            "using the open-source tools MCTest and Moodle (with VPL plugin). These results corroborate previous "
+            "works that continuous assessment combined with immediate feedback can contribute to students' "
+            "learning process."
+        ),
+        "links": [("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)")],
+    },
+    {
+        "slug": "2018-cae-blended-evaluation",
+        "tipo": "periodico",
+        "titulo": "Evaluation process for an introductory programming course using blended learning in engineering education",
+        "autores": ["Zampirolli, Francisco A.", "Goya, Denise", "Pimentel, Edson P.", "Kobayashi, Guiou"],
+        "data": "2018/11",
+        "revista": "Computer Applications in Engineering Education",
+        "volume": "26", "numero": "6", "pag_ini": "2210", "pag_fim": "2222",
+        "doi": "10.1002/cae.22029",
+        "lingua": "en",
+        "pdf": "zampirolli2018-blended-evaluation-cae-aceita.pdf",
+        "selo": "Author's accepted manuscript",
+        "nota": WILEY.format(cite="Zampirolli, F. A., Goya, D., Pimentel, E. P., & Kobayashi, G. (2018). Evaluation process for an introductory programming course using blended learning in engineering education. Computer Applications in Engineering Education, 26(6), 2210–2222", doi="10.1002/cae.22029"),
+        "palavras": "distance education; blended learning; computer programming; evaluation; CS1",
+        "resumo_en": (
+            "The offer of the same course simultaneously for thousands of students, whether in classroom teaching "
+            "or in distance learning, requires standardization to compare performance between classes and to "
+            "evaluate the success of the teaching-learning processes. This can be made easier through digital "
+            "technologies. This study aims to present an Evaluation Process (EP) designed for an Introduction to "
+            "Programming course (IP) for students of the Bachelor's Degree in Science and Technology (Engineering "
+            "Education) at the Federal University of ABC. Initially, the course scenario is presented in the "
+            "classroom modality, Face-to-Face (IP-FF), offered to about 2000 students every year, identifying the "
+            "problems, and then, describing the EP designed and applied in Blended Learning classes (IP-BL). This "
+            "includes the use of software tools developed for this purpose. The two scenarios (IP-FF and IP-BL) are "
+            "compared using data from all the classes of the previous 9 years."
+        ),
+        "links": [("https://arxiv.org/abs/1710.07347", "arXiv:1710.07347 (preprint)")],
+    },
+    {
+        "slug": "2017-hpcs-cuda-edt",
+        "tipo": "anais",
+        "titulo": "A Fast CUDA-Based Implementation for the Euclidean Distance Transform",
+        "autores": [FZ, "Filipe, Leonardo"],
+        "data": "2017/07",
+        "evento": "2017 International Conference on High Performance Computing & Simulation (HPCS), Genoa, Italy",
+        "pag_ini": "815", "pag_fim": "818",
+        "doi": "10.1109/HPCS.2017.123",
+        "lingua": "en",
+        "pdf": "zampirolli2017-cuda-edt-hpcs-aceita.pdf",
+        "selo": "Author's accepted manuscript",
+        "nota": "© 2017 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. Final version: doi:10.1109/HPCS.2017.123.",
+        "palavras": "Euclidean distance transform; CUDA; GPU; image processing; mathematical morphology",
+        "resumo_en": (
+            "In Image Processing efficient algorithms are always pursued for applications that use the most "
+            "advanced hardware architectures. Distance Transform is a classic operation for blurring effects, "
+            "skeletonizing, segmentation and various other purposes. This article presents two implementations of "
+            "the Euclidean Distance Transform using CUDA (Compute Unified Device Architecture) in GPU (Graphics "
+            "Process Unit): of the Meijster's Sequential Algorithm and another is a very efficient algorithm of "
+            "simple structure. Both using only shared memory. The results presented herein used images of various "
+            "types and sizes to show a faster run time compared with the best-known implementations in CPU."
+        ),
+        "links": [],
+    },
+    {
         "slug": "2021-fie-parametric-questions-moodle",
         "tipo": "anais",
         "titulo": "Facilitating the Generation of Parametric Questions and their export to Moodle",
@@ -72,7 +158,8 @@ PUBS = [
         "doi": "10.1109/FIE49875.2021.9637055",
         "lingua": "en",
         "pdf": "zampirolli2021-parametric-questions-moodle-fie.pdf",
-        "nota": "Author's accepted manuscript. © 2021 IEEE. Personal use of this material is permitted. The final version is available at doi:10.1109/FIE49875.2021.9637055.",
+        "selo": "Author's accepted manuscript",
+        "nota": "© 2021 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. Final version: doi:10.1109/FIE49875.2021.9637055.",
         "palavras": "parametric questions; question banks; Moodle; MCTest; online assessment; Aiken; XML",
         "resumo_en": (
             "Online Education is becoming more and more disseminated in the present day, though it "
@@ -262,7 +349,7 @@ def pagina(p):
     en = f'<p class="authors" lang="en"><i>{e(p["titulo_en"])}</i></p>' if p.get("titulo_en") else ""
     pt = (f'<section class="abs" lang="pt"><h2 style="font-size:1.3rem;margin-bottom:.5em">Resumo</h2>'
           f'<p>{e(p["resumo_pt"])}</p></section>') if p.get("resumo_pt") else ""
-    selo = f'Open access · {e(p["licenca"])}' if p.get("licenca") else "Open access"
+    selo = e(p["selo"]) if p.get("selo") else (f'Open access · {e(p["licenca"])}' if p.get("licenca") else "Open access")
     nota = p.get("nota") or (f'Distribuído sob a licença <a href="{e(p["licenca_url"])}">{e(p["licenca"])}</a>.'
                              if p.get("licenca_url") else "")
     titulo_pag = f'{p["titulo"]} · {nome_direto(p["autores"][0]).split()[-1]}{" et al." if len(p["autores"]) > 1 else ""} ({ano})'

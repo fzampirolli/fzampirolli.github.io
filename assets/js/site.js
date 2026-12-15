@@ -90,6 +90,9 @@
     "10.1002/cae.70132":"2025-intelligent-feedback",
     "mctest: como criar e corrigir exames parametrizados automaticamente":"2023-mctest-livro",
     "10.1109/fie49875.2021.9637055":"2021-fie-parametric-questions-moodle",
+    "10.1002/cae.22385":"2021-cae-automated-assessment",
+    "10.1002/cae.22029":"2018-cae-blended-evaluation",
+    "10.1109/hpcs.2017.123":"2017-hpcs-cuda-edt",
     "an application for automatic multiple-choice test grading on android":"2016-rbic-android-mctest",
     "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
   };
