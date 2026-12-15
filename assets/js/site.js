@@ -90,6 +90,7 @@
     "10.1002/cae.70132":"2025-intelligent-feedback",
     "mctest: como criar e corrigir exames parametrizados automaticamente":"2023-mctest-livro",
     "10.1109/fie49875.2021.9637055":"2021-fie-parametric-questions-moodle",
+    "10.5220/0007672603520359":"2019-csedu-parametric-questions",
     "an application for automatic multiple-choice test grading on android":"2016-rbic-android-mctest",
     "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
   };

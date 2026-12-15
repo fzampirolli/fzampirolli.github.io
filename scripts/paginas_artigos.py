@@ -88,6 +88,37 @@ PUBS = [
         "links": [("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)")],
     },
     {
+        "slug": "2019-csedu-parametric-questions",
+        "tipo": "anais",
+        "titulo": "Online Generator and Corrector of Parametric Questions in Hard Copy Useful for the Elaboration of Thousands of Individualized Exams",
+        "autores": [FZ, "Teubl, Fernando", "Batista, Valério Ramos"],
+        "data": "2019/05/02",
+        "evento": "11th International Conference on Computer Supported Education (CSEDU 2019), Volume 1",
+        "pag_ini": "352", "pag_fim": "359",
+        "doi": "10.5220/0007672603520359",
+        "isbn_anais": "978-989-758-367-4",
+        "lingua": "en",
+        "pdf": "zampirolli2019-parametric-questions-csedu.pdf",
+        "nota": "Copyright © 2019 by SCITEPRESS – Science and Technology Publications, Lda. Posted by the authors for personal and non-commercial use; the definitive version is available at doi:10.5220/0007672603520359.",
+        "palavras": "automatic item generation; multiple choice questions; parametrized quizzes; parametric questions; MCTest; LaTeX; Python",
+        "resumo_en": (
+            "In this work we present a method to produce parametric questions, which can be useful for "
+            "various classes and institutions. Our method generates exams with different texts but the "
+            "same content, hence the same level of difficulty. We made several interfaces in order to "
+            "gather information about institutions, programmers, courses, topics, classes, exams and "
+            "questions. Our method makes questions belong to topics, which in their turn belong to "
+            "courses. Hereby we detail our process of producing parametric questions, which utilizes a "
+            "bit of LaTeX and mainly some parts in Python. With this programming language we define the "
+            "parameters inside the statement of the questions. The presented results show that we were "
+            "able to build an efficient system even in its first version defined on web pages written in "
+            "Django. Our system is free and it offers to teachers and professors the possibility of "
+            "generating and correcting tests in an automatic and comfortable way. Since the exams are "
+            "printed with different texts but the same content, then even for hundreds or thousands of "
+            "students the method will be fast, effective and also efficient."
+        ),
+        "links": [("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)")],
+    },
+    {
         "slug": "2016-rbic-android-mctest",
         "tipo": "periodico",
         "titulo": "An Application for Automatic Multiple-Choice Test Grading on Android",
@@ -181,7 +212,7 @@ def pagina(p):
         tags += [meta("citation_journal_title", p["revista"]), meta("citation_volume", p.get("volume")),
                  meta("citation_issue", p.get("numero")), meta("citation_issn", p.get("issn"))]
     else:
-        tags += [meta("citation_conference_title", p["evento"])]
+        tags += [meta("citation_conference_title", p["evento"]), meta("citation_isbn", p.get("isbn_anais"))]
     tags += [meta("citation_firstpage", p.get("pag_ini")), meta("citation_lastpage", p.get("pag_fim")),
              meta("citation_doi", p.get("doi")), meta("citation_keywords", p["palavras"]),
              meta("citation_pdf_url", pdf), meta("citation_abstract_html_url", url)]
