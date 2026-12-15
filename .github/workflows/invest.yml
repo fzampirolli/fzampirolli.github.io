@@ -6,6 +6,10 @@ name: Atualizar ranking de ações
 on:
   schedule:
     - cron: "30 22 * * 1-5"   # 19h30 de Brasília, segunda a sexta
+    # reservas: o GitHub às vezes descarta execuções agendadas sem aviso;
+    # se a principal já publicou (dados com menos de 14 h), estas param sem fazer nada
+    - cron: "17 0 * * 2-6"    # 21h17 de Brasília
+    - cron: "43 10 * * 2-6"   # 7h43 de Brasília, manhã seguinte
   workflow_dispatch:
 
 permissions:
@@ -22,17 +26,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Reserva — pular se os dados já são recentes
+        if: github.event_name == 'schedule' && github.event.schedule != '30 22 * * 1-5'
+        run: |
+          idade=$(python3 -c "import json,datetime as d; t=d.datetime.fromisoformat(json.load(open('invest/dados.json'))['atualizado']); print(int((d.datetime.now(d.timezone.utc)-t).total_seconds()//3600))")
+          echo "Dados com $idade h."
+          if [ "$idade" -lt 14 ]; then echo "PULAR=1" >> "$GITHUB_ENV"; fi
+
       - uses: actions/setup-python@v5
+        if: env.PULAR != '1'
         with:
           python-version: "3.12"
 
       - run: pip install requests lxml
+        if: env.PULAR != '1'
 
       - name: Gerar dados
+        if: env.PULAR != '1'
         # sai com código 2 se alguma fonte falhou; o que funcionou é publicado mesmo assim
         run: python3 scripts/invest_dados.py || echo "FALHOU=1" >> "$GITHUB_ENV"
 
       - name: Publicar, se mudou
+        if: env.PULAR != '1'
         run: |
           git add invest/dados.json invest/hist
           if git diff --cached --quiet; then
