@@ -98,7 +98,7 @@
   };
   // páginas cujo PDF não é a versão publicada pela revista/evento (versão aceita ou final do autor)
   const VERSAO_AUTOR=new Set(["2021-cae-automated-assessment","2018-cae-blended-evaluation","2017-hpcs-cuda-edt",
-    "2021-fie-parametric-questions-moodle","2016-rbic-android-mctest","2005-wei-interdisciplinaridade"]);
+    "2021-fie-parametric-questions-moodle","2016-rbic-android-mctest"]);
   const temPag=p=>!!(PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()]);
   // artigos que mais ajudam o índice h/i10 se citados (ver ~/VSCode/citacoes-scholar/RECOMENDACOES.md):
   // entram em "Destaques", sem rótulo público; por DOI ou título em minúsculas

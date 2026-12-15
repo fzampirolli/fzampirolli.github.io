@@ -215,8 +215,7 @@ PUBS = [
         "evento": "Workshop sobre Educação em Computação (WEI), Anais do XXV Congresso da SBC, Unisinos, São Leopoldo, RS",
         "lingua": "pt",
         "pdf": "yamamoto2005-interdisciplinaridade-wei.pdf",
-        "versao": "versão dos autores, não é a diagramação dos anais",
-        "nota": "Versão dos autores. A versão publicada está nos anais do evento.",
+        "nota": "Versão publicada nos anais do XXV Congresso da SBC (WEI 2005).",
         "palavras": "interdisciplinarity; interlecture activities; word problems; computer science education",
         "resumo_en": (
             "The current educational methods emphasize the individual practice work which is "
