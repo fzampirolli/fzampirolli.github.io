@@ -106,7 +106,7 @@
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
       const pag=PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()];
       const local=pag?` · <a href="publications/${pag}/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
-      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
+      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':pag?`<span class="pdfmark" title="${isPT()?"PDF aberto neste site":"Open PDF on this site"}"><i class="i i-file"></i></span> `:''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
     }
     list.innerHTML=html||`<p style="text-align:center;color:var(--muted)"><i class="i i-help"></i> ${isPT()?"Nada encontrado":"Nothing found"}</p>`;
     grafico(base);

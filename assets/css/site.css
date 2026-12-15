@@ -196,6 +196,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.08;margin:0;letter-spacing:-.015
 .pub > span{color:var(--muted);font-size:.86rem;display:block}
 .pub a{font-size:.85rem;font-weight:600;text-decoration:none}
 .pub .star{color:var(--amber)}
+.pub .pdfmark{color:var(--violet)}
 .more-pubs{text-align:center;margin-top:22px}
 
 /* awards */
