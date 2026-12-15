@@ -55,3 +55,7 @@ O cálculo roda no navegador; perfil, pesos, filtros e favoritas ficam no `local
 (`.github/workflows/invest.yml`) só com dados públicos de mercado. O portal **local** com os investimentos pessoais
 é outro projeto (`~/VSCode/investimentos`, privado) e nada dele vem para cá. Depois de alterar um `.js`/`.css` de
 `invest/`, rode `python3 scripts/invest_versoes.py` para o navegador não usar a versão antiga em cache.
+
+## Google Search Console
+
+`googlebaf0acc4f635a344.html` (na raiz) verifica o site no Search Console. Não apagar.
