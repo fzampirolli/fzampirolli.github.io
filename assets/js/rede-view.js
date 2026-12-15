@@ -15,7 +15,7 @@
   // área de cada comunidade, deduzida das palavras mais frequentes nos títulos (a 1ª regra que casar vence)
   const AREAS = [
     [/enem|access|exam|parametric|question/, "Avaliação, ENEM e acessibilidade", "Assessment, ENEM & accessibility"],
-    [/course|programming|automated|feedback|teach|student|moodle/, "Ensino de programação", "Programming education"],
+    [/course|programming|automated|feedback|teach|student|moodle/, "Educação em computação", "Computing education"],
     [/formacao|curricul|diretriz|ciencia|computacao/, "Formação em Computação", "Computing curricula"],
     [/vehicle|autonom|veiculo|robot/, "Robótica e veículos autônomos", "Robotics & autonomous vehicles"],
     [/aerial|drone|indoor|control/, "Drones e controle", "Drones & control"],
