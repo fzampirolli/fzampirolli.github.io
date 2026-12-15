@@ -93,12 +93,13 @@
     "an application for automatic multiple-choice test grading on android":"2016-rbic-android-mctest",
     "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
   };
+  const temPag=p=>!!(PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()]);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   var renderPubs=window.renderPubs=function(){
     if(!list||!window.PUBS) return;
     const qq=q.toLowerCase();
     // base: tema + busca (o gráfico mostra esta); a lista ainda filtra por tipo e ano
-    const base=PUBS.filter(p=>(filt==="all"||(filt==="sel"?p.s:p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
+    const base=PUBS.filter(p=>(filt==="all"||(filt==="sel"?(p.s||temPag(p)):p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
     const items=base.filter(p=>(!tipo||grupo(p)===tipo) && (!ano||p.y===ano));
     let html="", yr=null;
     for(const p of items){
