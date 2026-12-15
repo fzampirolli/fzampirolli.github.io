@@ -292,6 +292,15 @@ def main():
     if novos:
         sm.write_text(txt.replace("</urlset>", novos + "</urlset>"), encoding="utf-8")
         print("sitemap atualizado")
+    # ?v=<hash> dos CSS/JS no index.html (senão o navegador segue com o site.js antigo em cache)
+    import sys
+    sys.path.insert(0, str(RAIZ / "scripts"))
+    from gerar import versiona
+    idx = RAIZ / "index.html"
+    doc = idx.read_text(encoding="utf-8")
+    if versiona(doc) != doc:
+        idx.write_text(versiona(doc), encoding="utf-8")
+        print("index.html: versões de CSS/JS atualizadas")
 
 
 if __name__ == "__main__":
