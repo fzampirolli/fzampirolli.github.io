@@ -94,20 +94,41 @@
     "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
   };
   const temPag=p=>!!(PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()]);
+  // artigos que mais ajudam o índice h/i10 se citados (ver ~/VSCode/citacoes-scholar/RECOMENDACOES.md):
+  // entram em "Destaques", sem rótulo público; por DOI ou título em minúsculas
+  const CITAR=new Set(["10.5220/0007672603520359","10.5753/cbie.sbie.2020.1573","10.1109/fie49875.2021.9637055",
+    "10.1109/laclo54177.2021.00079",
+    "an application for automatic multiple-choice test grading on android",
+    "interdisciplinaridade no ensino de ciência da computação",
+    "processando a informação: um livro prático de programação independente de linguagem",
+    "mctest: como criar e corrigir exames parametrizados automaticamente"]);
+  const citar=p=>CITAR.has((p.d||"").toLowerCase())||CITAR.has(p.t.toLowerCase());
+  const bibtex=p=>{
+    const autores=p.a.split(/,\s*/).filter(Boolean);
+    const sob=(autores[0]||"anon").trim().split(/\s+/).pop().normalize("NFD").replace(/[^A-Za-z]/g,"").toLowerCase();
+    const pal=(p.t.normalize("NFD").replace(/[^A-Za-z ]/g,"").split(/\s+/).find(w=>w.length>3)||"").toLowerCase();
+    const tipo=p.tp==="per"?"article":p.tp==="livro"?"book":p.tp==="cap"?"incollection":"inproceedings";
+    const onde=p.tp==="per"?"journal":p.tp==="livro"?"publisher":"booktitle";
+    const c=[["author",autores.join(" and ")],["title",p.t],[onde,p.tp==="livro"&&p.v==="Autor"?"Edição do Autor":p.v],["year",p.y],["doi",p.d],["url",!p.d?(PAGINAS[p.t.toLowerCase()]?`https://fzampirolli.github.io/publications/${PAGINAS[p.t.toLowerCase()]}/`:p.u):""]].filter(x=>x[1]);
+    return `@${tipo}{${sob}${p.y}${pal},\n`+c.map(([k,v])=>`  ${k.padEnd(9)} = {${v}}`).join(",\n")+"\n}";
+  };
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   var renderPubs=window.renderPubs=function(){
     if(!list||!window.PUBS) return;
     const qq=q.toLowerCase();
     // base: tema + busca (o gráfico mostra esta); a lista ainda filtra por tipo e ano
-    const base=PUBS.filter(p=>(filt==="all"||(filt==="sel"?(p.s||temPag(p)):p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
+    const base=PUBS.filter(p=>(filt==="all"||(filt==="sel"?(p.s||temPag(p)||citar(p)):p.k===filt)) && (!qq||(p.t+" "+p.a+" "+p.v).toLowerCase().includes(qq)));
     const items=base.filter(p=>(!tipo||grupo(p)===tipo) && (!ano||p.y===ano));
     let html="", yr=null;
     for(const p of items){
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
       const pag=PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()];
       const local=pag?` · <a href="publications/${pag}/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
-      html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':pag?`<span class="pdfmark" title="${isPT()?"PDF aberto neste site":"Open PDF on this site"}"><i class="i i-file"></i></span> `:''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
+      html+=`<div class="pub ${p.k}"><b>${pag?`<span class="pdfmark" title="${isPT()?"PDF aberto neste site":"Open PDF on this site"}"><i class="i i-file"></i></span> `:''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local} · <button type="button" class="citar" data-i="${PUBS.indexOf(p)}">${isPT()?"Citar":"Cite"}</button></div>`;
     }
+    list.onclick=e=>{const b=e.target.closest("button.citar"); if(!b) return;
+      const t=bibtex(PUBS[+b.dataset.i]), ok=()=>{b.textContent=isPT()?"BibTeX copiado ✓":"BibTeX copied ✓"; setTimeout(()=>b.textContent=isPT()?"Citar":"Cite",2000)};
+      (navigator.clipboard?navigator.clipboard.writeText(t).then(ok,()=>prompt("BibTeX",t)):prompt("BibTeX",t))};
     list.innerHTML=html||`<p style="text-align:center;color:var(--muted)"><i class="i i-help"></i> ${isPT()?"Nada encontrado":"Nothing found"}</p>`;
     grafico(base);
   };

@@ -48,7 +48,8 @@ PUBS = [
             "o Moodle e exercícios de programação no VPL. São 14 capítulos em quatro partes: "
             "fundamentos, questões, exames e experimentos publicados em artigos científicos."
         ),
-        "links": [("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)"),
+        "links": [("https://www.amazon.com/dp/B0CHL7DLKC", "Kindle (Amazon)"),
+                  ("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)"),
                   ("http://mctest.ufabc.edu.br/", "mctest.ufabc.edu.br")],
         "bibtex": """@book{zampirolli2023mctest,
   author    = {Zampirolli, Francisco de Assis},
