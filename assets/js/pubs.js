@@ -1,4 +1,4 @@
-// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 21/05/2026).
+// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 14/12/2026).
 window.PUBS=[
 {
 "y": 2026,
@@ -212,7 +212,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "An experience of automated assessment in a large-scale introduction programming course",
-"a": "Francisco de Assis Zampirolli, João Marcelo Borovina Josko, M. L. F. Venero, Guiou Kobayashi, F. J. Fraga",
+"a": "Francisco de Assis Zampirolli, João Marcelo Borovina Josko, M. L. F. Venero, Guiou Kobayashi, F. J. Fraga, Denise Goya, Heitor Rodrigues Savegnago",
 "v": "Computer Applications in Engineering Education",
 "d": "10.1002/cae.22385",
 "u": "",
@@ -476,7 +476,7 @@ window.PUBS=[
 {
 "y": 2017,
 "t": "Referenciais de Formação: Bacharelado em Ciência da Computação",
-"a": "A. Calsavara, A. P. G. Ana, Francisco de Assis Zampirolli, L. S. G. Carvalho, M. Jonathan, R. C. M. Correia",
+"a": "A. Calsavara, A. P. G. Serra, Francisco de Assis Zampirolli, L. S. G. Carvalho, M. Jonathan, R. C. M. Correia",
 "v": "In: Zorzo, A. F.; Nunes, D.; Matos, E.; Steinmacher, I.; Leite, J.; Araujo, R. M.; Correia, R.; Martins, S.. (Org.). Referenciais de Formação para os Cursos de Graduação em Computação",
 "d": "",
 "u": "http://www.sbc.org.br/documentos-da-sbc/send/127-educacao/1155-referenciais-de-formacao-para-cursos-de-graduacao-em-computacao-outubro-2017",
@@ -553,7 +553,7 @@ window.PUBS=[
 {
 "y": 2015,
 "t": "Indoor Simulation for Control of Unmanned Aerial Vehicles",
-"a": "V. R. Filho, O. Fratini Filho, Francisco de Assis Zampirolli",
+"a": "R. Vergili Filho, O. Fratini Filho, Francisco de Assis Zampirolli",
 "v": "Workshop de Visão Computacional",
 "d": "",
 "u": "https://www.researchgate.net/publication/368706791_Indoor_Simulation_for_Control_of_Unmanned_Aerial_Vehicles",
@@ -663,7 +663,7 @@ window.PUBS=[
 {
 "y": 2012,
 "t": "Segmentação de imagens de túbulos seminíferos no testículo de camundongos",
-"a": "Francisco de Assis Zampirolli, C. A. da Silva, Glauber Rajiv de Andrade",
+"a": "Francisco de Assis Zampirolli, C. A. Silva, Glauber Rajiv de Andrade",
 "v": "INFONOR",
 "d": "",
 "u": "https://www.researchgate.net/publication/368710072_Segmentacao_de_imagens_de_tubulos_seminiferos_no_testiculo_de_camundongos",
@@ -707,7 +707,7 @@ window.PUBS=[
 {
 "y": 2010,
 "t": "Segmentation and classification of histological images - application of graph analysis and machine learning methods",
-"a": "Francisco de Assis Zampirolli, B. Stransky",
+"a": "Francisco de Assis Zampirolli, B. Stransky, A. C. Lorena, Fábio Luis de Melo Paulon",
 "v": "Conference on Graphics, Patterns and Images",
 "d": "10.1109/sibgrapi.2010.51",
 "u": "",
@@ -729,7 +729,7 @@ window.PUBS=[
 {
 "y": 2006,
 "t": "Algoritmos Morfológicos escritos em XML",
-"a": "Francisco de Assis Zampirolli",
+"a": "Francisco de Assis Zampirolli, R. A. Lotufo, R. C. Machado",
 "v": "XATA",
 "d": "",
 "u": "https://http://xata.fe.up.pt/2006/papers/2.pdf",
@@ -751,7 +751,7 @@ window.PUBS=[
 {
 "y": 2005,
 "t": "Propagação Direcional para Processamento de Imagens",
-"a": "Francisco de Assis Zampirolli",
+"a": "Francisco de Assis Zampirolli, R. A. Lotufo, Lucas Padovani Trias",
 "v": "Latin American Conference on Pattern Languages of Programs",
 "d": "",
 "u": "https://www.researchgate.net/publication/368713006_Propagacao_Direcional_para_Processamento_de_Imagens?_sg=Nd0fO5VKq1R0BJn7HNb2Q8CqD1mHZxMYTufTLLiQj2giTFoQC_GPKUttPSIt1J1jKYbWcYoi52FVriycdRrKI9KJgsF_AV00CU7G8Ydd.U9zGVjVvYN5hhEVLlpigLkMF4Gr8REeCvggq7s",
@@ -762,7 +762,7 @@ window.PUBS=[
 {
 "y": 2002,
 "t": "IFT-Watershed from gray-scale marker",
-"a": "R. A. Lotufo, Francisco de Assis Zampirolli",
+"a": "R. A. Lotufo, A. A. Falcão, Francisco de Assis Zampirolli",
 "v": "Conference on Graphics, Patterns and Images",
 "d": "10.1109/sibgra.2002.1167137",
 "u": "",
@@ -817,7 +817,7 @@ window.PUBS=[
 {
 "y": 1998,
 "t": "OCR based on mathematical morphology",
-"a": "J. Barrera, Francisco de Assis Zampirolli",
+"a": "J. Barrera, R. Terata, R. A. Lotufo, R. Hirata Jr., N. S. T. Hirata, Francisco de Assis Zampirolli",
 "v": "Nonlinear Image Processing IX",
 "d": "10.1117/12.304600",
 "u": "",
@@ -828,7 +828,7 @@ window.PUBS=[
 {
 "y": 1997,
 "t": "Morphological operators characterized by neighbourhood graphs",
-"a": "J. Barrera, Francisco de Assis Zampirolli",
+"a": "J. Barrera, Francisco de Assis Zampirolli, R. A. Lotufo",
 "v": "Conference on Graphics, Patterns and Images",
 "d": "10.1109/sigra.1997.625172",
 "u": "",
