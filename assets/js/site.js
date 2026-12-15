@@ -42,7 +42,8 @@
   title   = {Intelligent Feedback for Individualized Introductory Programming Exercises},
   journal = {Computer Applications in Engineering Education},
   volume  = {34}, number = {1}, pages = {e70132}, year = {2026},
-  doi     = {10.1002/cae.70132}
+  doi     = {10.1002/cae.70132},
+  eprint  = {2612.19867}, archivePrefix = {arXiv}, primaryClass = {cs.CY}
 }`;
   const cb=$("#citeBtn");
   if(cb) cb.onclick=async()=>{try{await navigator.clipboard.writeText(bib);toast(isPT()?"BibTeX copiado!":"BibTeX copied!")}catch(e){prompt("BibTeX",bib)}};
