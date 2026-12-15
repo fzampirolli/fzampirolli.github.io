@@ -96,6 +96,9 @@
     "an application for automatic multiple-choice test grading on android":"2016-rbic-android-mctest",
     "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
   };
+  // páginas cujo PDF não é a versão publicada pela revista/evento (versão aceita ou final do autor)
+  const VERSAO_AUTOR=new Set(["2021-cae-automated-assessment","2018-cae-blended-evaluation","2017-hpcs-cuda-edt",
+    "2021-fie-parametric-questions-moodle","2016-rbic-android-mctest","2005-wei-interdisciplinaridade"]);
   const temPag=p=>!!(PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()]);
   // artigos que mais ajudam o índice h/i10 se citados (ver ~/VSCode/citacoes-scholar/RECOMENDACOES.md):
   // entram em "Destaques", sem rótulo público; por DOI ou título em minúsculas
@@ -126,7 +129,8 @@
     for(const p of items){
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
       const pag=PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()];
-      const local=pag?` · <a href="publications/${pag}/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
+      const autor=VERSAO_AUTOR.has(pag);
+      const local=pag?` · <a href="publications/${pag}/"><i class="i i-file"></i> ${isPT()?(autor?"PDF (versão do autor) e detalhes":"PDF e detalhes"):(autor?"PDF (author's version) & details":"PDF & details")}</a>`:"";
       html+=`<div class="pub ${p.k}"><b>${pag?`<span class="pdfmark" title="${isPT()?"PDF aberto neste site":"Open PDF on this site"}"><i class="i i-file"></i></span> `:''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local} · <button type="button" class="citar" data-i="${PUBS.indexOf(p)}">${isPT()?"Citar":"Cite"}</button></div>`;
     }
     list.onclick=e=>{const b=e.target.closest("button.citar"); if(!b) return;

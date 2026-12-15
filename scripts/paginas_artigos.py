@@ -78,6 +78,7 @@ PUBS = [
         "lingua": "en",
         "pdf": "zampirolli2021-automated-assessment-cae-aceita.pdf",
         "selo": "Author's accepted manuscript",
+        "versao": "author's accepted manuscript, not the published version",
         "nota": WILEY.format(cite="Zampirolli, F. A., Borovina Josko, J. M., Venero, M. L. F., Kobayashi, G., Fraga, F. J., Goya, D., & Savegnago, H. R. (2021). An experience of automated assessment in a large-scale introduction programming course. Computer Applications in Engineering Education, 29(5), 1284–1299", doi="10.1002/cae.22385"),
         "palavras": "automated assessment; parameterized assessment; CS1; computer science education; MCTest; Moodle; VPL",
         "resumo_en": (
@@ -106,6 +107,7 @@ PUBS = [
         "lingua": "en",
         "pdf": "zampirolli2018-blended-evaluation-cae-aceita.pdf",
         "selo": "Author's accepted manuscript",
+        "versao": "author's accepted manuscript, not the published version",
         "nota": WILEY.format(cite="Zampirolli, F. A., Goya, D., Pimentel, E. P., & Kobayashi, G. (2018). Evaluation process for an introductory programming course using blended learning in engineering education. Computer Applications in Engineering Education, 26(6), 2210–2222", doi="10.1002/cae.22029"),
         "palavras": "distance education; blended learning; computer programming; evaluation; CS1",
         "resumo_en": (
@@ -134,6 +136,7 @@ PUBS = [
         "lingua": "en",
         "pdf": "zampirolli2017-cuda-edt-hpcs-aceita.pdf",
         "selo": "Author's accepted manuscript",
+        "versao": "author's accepted manuscript, not the published version",
         "nota": "© 2017 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. Final version: doi:10.1109/HPCS.2017.123.",
         "palavras": "Euclidean distance transform; CUDA; GPU; image processing; mathematical morphology",
         "resumo_en": (
@@ -159,6 +162,7 @@ PUBS = [
         "lingua": "en",
         "pdf": "zampirolli2021-parametric-questions-moodle-fie.pdf",
         "selo": "Author's accepted manuscript",
+        "versao": "author's accepted manuscript, not the published version",
         "nota": "© 2021 IEEE. Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, in any current or future media, including reprinting/republishing this material for advertising or promotional purposes, creating new collective works, for resale or redistribution to servers or lists, or reuse of any copyrighted component of this work in other works. Final version: doi:10.1109/FIE49875.2021.9637055.",
         "palavras": "parametric questions; question banks; Moodle; MCTest; online assessment; Aiken; XML",
         "resumo_en": (
@@ -186,6 +190,7 @@ PUBS = [
         "volume": "3", "numero": "2", "pag_ini": "4", "pag_fim": "25",
         "lingua": "en",
         "pdf": "china2016-android-mctest-rbic.pdf",
+        "versao": "authors' final version, not the journal layout",
         "nota": "Author's final version. Published open access in Revista Brasileira de Iniciação Científica (IFSP).",
         "palavras": "multiple-choice tests; mobile devices; image processing; OpenCV; Android; MCTest",
         "resumo_en": (
@@ -210,7 +215,8 @@ PUBS = [
         "evento": "Workshop sobre Educação em Computação (WEI), Anais do XXV Congresso da SBC, Unisinos, São Leopoldo, RS",
         "lingua": "pt",
         "pdf": "yamamoto2005-interdisciplinaridade-wei.pdf",
-        "nota": "Versão dos autores.",
+        "versao": "versão dos autores, não é a diagramação dos anais",
+        "nota": "Versão dos autores. A versão publicada está nos anais do evento.",
         "palavras": "interdisciplinarity; interlecture activities; word problems; computer science education",
         "resumo_en": (
             "The current educational methods emphasize the individual practice work which is "
@@ -341,7 +347,8 @@ def pagina(p):
     if p.get("licenca_url"):
         ld["license"] = p["licenca_url"]
 
-    botoes = [f'<a class="btn primary" href="/files/{e(p["pdf"])}"><i class="i i-file"></i> Download PDF</a>']
+    rot = f' <small>({e(p["versao"])})</small>' if p.get("versao") else ""
+    botoes = [f'<a class="btn primary" href="/files/{e(p["pdf"])}"><i class="i i-file"></i> Download PDF{rot}</a>']
     if p.get("doi"):
         botoes.append(f'<a class="btn ghost" href="https://doi.org/{e(p["doi"])}"><i class="i i-link"></i> doi:{e(p["doi"])}</a>')
     botoes += [f'<a class="btn ghost" href="{e(u)}"><i class="i i-link"></i> {e(t)}</a>' for u, t in p["links"]]
