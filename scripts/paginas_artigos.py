@@ -54,6 +54,7 @@ PUBS = [
         ),
         "links": [("https://www.amazon.com/dp/B0CHL7DLKC", "Kindle (Amazon)"),
                   ("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)"),
+                  ("https://doi.org/10.5281/zenodo.25255867", "Código do MCTest no Zenodo (DOI 10.5281/zenodo.25255867; v5.4, tema da 2ª edição)"),
                   ("http://mctest.ufabc.edu.br/", "mctest.ufabc.edu.br")],
         "bibtex": """@book{zampirolli2023mctest,
   author    = {Zampirolli, Francisco de Assis},
