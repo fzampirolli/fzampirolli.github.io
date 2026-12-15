@@ -6,6 +6,9 @@ Página pessoal de Francisco de Assis Zampirolli (UFABC), em português e inglê
 - `assets/js/pubs.js`: lista de publicações gerada a partir do Lattes (periódicos, anais completos, livros e capítulos).
 - `assets/js/rede.js`: rede de coautoria calculada a partir das publicações do Lattes.
 - `publications/2025-intelligent-feedback/`: página do artigo da CAE 2026, com meta tags para o Google Scholar e o PDF em `files/` (CC BY 4.0).
+- `publications/<slug>/`: demais páginas por publicação (livro MCTest 2023, FIE 2021, RBIC 2016, WEI 2005), geradas por
+  `python3 scripts/paginas_artigos.py` (meta tags Highwire para o Scholar, JSON-LD, sitemap). Para incluir outra: PDF em
+  `files/`, um item em `PUBS` no script e o DOI ou título em `PAGINAS` (`assets/js/site.js`).
 
 Para ver localmente: `python3 -m http.server` e abrir http://localhost:8000.
 

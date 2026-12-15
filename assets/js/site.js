@@ -85,6 +85,14 @@
     viz.querySelectorAll(".pv-leg button").forEach(b=>b.onclick=()=>{tudo(); tipo=tipo===b.dataset.t?"":b.dataset.t; renderPubs()});
     const x=viz.querySelector(".pv-x"); if(x) x.onclick=()=>{tipo="";ano=null;renderPubs()};
   }
+  // páginas próprias (publications/<slug>/), por DOI ou título em minúsculas; geradas por scripts/paginas_artigos.py
+  const PAGINAS={
+    "10.1002/cae.70132":"2025-intelligent-feedback",
+    "mctest: como criar e corrigir exames parametrizados automaticamente":"2023-mctest-livro",
+    "10.1109/fie49875.2021.9637055":"2021-fie-parametric-questions-moodle",
+    "an application for automatic multiple-choice test grading on android":"2016-rbic-android-mctest",
+    "interdisciplinaridade no ensino de ciência da computação":"2005-wei-interdisciplinaridade"
+  };
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   var renderPubs=window.renderPubs=function(){
     if(!list||!window.PUBS) return;
@@ -95,7 +103,8 @@
     let html="", yr=null;
     for(const p of items){
       if(p.y!==yr){yr=p.y; html+=`<div class="pyear">${yr}</div>`}
-      const local=p.d==="10.1002/cae.70132"?` · <a href="publications/2025-intelligent-feedback/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
+      const pag=PAGINAS[(p.d||"").toLowerCase()]||PAGINAS[p.t.toLowerCase()];
+      const local=pag?` · <a href="publications/${pag}/"><i class="i i-file"></i> ${isPT()?"PDF e detalhes":"PDF & details"}</a>`:"";
       html+=`<div class="pub ${p.k}"><b>${p.s?'<span class="star">★</span> ':''}${esc(p.t)}</b><span>${esc(p.a)}${p.v||p.tp==="livro"?" · <i>"+(p.tp==="livro"?(isPT()?"Livro":"Book")+(p.v?" · ":""):"")+esc(p.v)+"</i>":""}</span>${p.d?`<a href="https://doi.org/${esc(p.d)}">doi:${esc(p.d)}</a>`:p.u?`<a href="${esc(p.u)}">link ↗</a>`:""}${local}</div>`;
     }
     list.innerHTML=html||`<p style="text-align:center;color:var(--muted)"><i class="i i-help"></i> ${isPT()?"Nada encontrado":"Nothing found"}</p>`;
