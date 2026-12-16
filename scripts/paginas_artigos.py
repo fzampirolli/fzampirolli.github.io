@@ -52,7 +52,7 @@ PUBS = [
             "o Moodle e exercícios de programação no VPL. São 14 capítulos em quatro partes: "
             "fundamentos, questões, exames e experimentos publicados em artigos científicos."
         ),
-        "links": [("https://www.amazon.com/dp/B0CHL7DLKC", "Kindle (Amazon)"),
+        "links": [("https://www.amazon.com.br/dp/B0CHL7DLKC", "Livro impresso (Amazon)"),
                   ("https://github.com/fzampirolli/mctest", "Código do MCTest (GitHub)"),
                   ("https://doi.org/10.5281/zenodo.25255867", "Código do MCTest no Zenodo (DOI 10.5281/zenodo.25255867; v5.4, tema da 2ª edição)"),
                   ("http://mctest.ufabc.edu.br/", "mctest.ufabc.edu.br")],
