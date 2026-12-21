@@ -1,4 +1,4 @@
-// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 14/12/2026).
+// Gerado por scripts/gerar.py a partir do Lattes 4127260763254001 (currículo de 16/12/2026).
 window.PUBS=[
 {
 "y": 2026,
@@ -179,7 +179,7 @@ window.PUBS=[
 {
 "y": 2022,
 "t": "An Evolver Program for Weighted Steiner Trees",
-"a": "V. R. Batista, Francisco de Assis Zampirolli, Henrique Martins Botelho",
+"a": "Valério Batista, Francisco de Assis Zampirolli, Henrique Martins Botelho",
 "v": "LAP Lambert",
 "d": "",
 "u": "https://www.barnesandnoble.com/w/an-evolver-program-for-weighted-steiner-trees-val-rio-ramos-batista/1142768265",
@@ -201,7 +201,7 @@ window.PUBS=[
 {
 "y": 2022,
 "t": "MakeTests: A Flexible Generator and Corrector for Hardcopy Exams",
-"a": "Fernando Teubl, V. R. Batista, Francisco de Assis Zampirolli",
+"a": "Fernando Teubl, Valério Batista, Francisco de Assis Zampirolli",
 "v": "International Conference on Computer Supported Education",
 "d": "10.1007/978-3-031-14756-2_15",
 "u": "",
@@ -223,7 +223,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "Automated Assessment with Multiple-choice Questions using Weighted Answers",
-"a": "Francisco de Assis Zampirolli, V. R. Batista, Carla Rodriguez, R. V. Rocha, Denise Goya",
+"a": "Francisco de Assis Zampirolli, Valério Batista, C. L. Rodriguez, R. V. Rocha, Denise Goya",
 "v": "International Conference on Computer Supported Education",
 "d": "10.5220/0010338002540261",
 "u": "",
@@ -234,7 +234,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "Automated assessment of parametric programming in a large-scale course",
-"a": "Francisco de Assis Zampirolli, C. M. Sato, Heitor Rodrigues Savegnago, V. R. Batista, Guiou Kobayashi",
+"a": "Francisco de Assis Zampirolli, C. M. Sato, Heitor Rodrigues Savegnago, Valério Batista, Guiou Kobayashi",
 "v": "Latin American Conference on Learning Objects and Technologies",
 "d": "10.1109/laclo54177.2021.00079",
 "u": "",
@@ -245,7 +245,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "Experiments in selection processes of students for a crammer",
-"a": "Francisco de Assis Zampirolli, V. R. Batista, João Marcelo Borovina Josko, L. J. Steil, S. C. Trevisan",
+"a": "Francisco de Assis Zampirolli, Valério Batista, João Marcelo Borovina Josko, L. J. Steil, S. C. Trevisan",
 "v": "Latin American Conference on Learning Objects and Technologies",
 "d": "10.1109/laclo54177.2021.00076",
 "u": "",
@@ -267,7 +267,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "Facilitating the Generation of Parametric Questions and their export to Moodle",
-"a": "Francisco de Assis Zampirolli, V. R. Batista, Edson P. Pimentel, Juliana Braga",
+"a": "Francisco de Assis Zampirolli, Valério Batista, Edson P. Pimentel, Juliana Braga",
 "v": "IEEE Frontiers in Education Conference",
 "d": "10.1109/fie49875.2021.9637055",
 "u": "",
@@ -300,7 +300,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "Introductory Computer Science Course by Adopting Many Programming Languages",
-"a": "Francisco de Assis Zampirolli, Fernando Teubl, Guiou Kobayashi, R. Neves, L. Rozante, V. R. Batista",
+"a": "Francisco de Assis Zampirolli, Fernando Teubl, Guiou Kobayashi, R. Neves, L. C. S. Rozante, Valério Batista",
 "v": "Simpósio Brasileiro de Informática na Educação",
 "d": "10.5753/sbie.2021.217464",
 "u": "",
@@ -311,7 +311,7 @@ window.PUBS=[
 {
 "y": 2021,
 "t": "MakeTests: Generate and Correct Individualized Questions with Many Styles",
-"a": "Fernando Teubl, V. R. Batista, Francisco de Assis Zampirolli",
+"a": "Fernando Teubl, Valério Batista, Francisco de Assis Zampirolli",
 "v": "International Conference on Computer Supported Education",
 "d": "10.5220/0010337902450253",
 "u": "",
@@ -322,7 +322,7 @@ window.PUBS=[
 {
 "y": 2020,
 "t": "Online assessments with parametric questions and automatic corrections: an improvement for MCTest using Google Forms and Sheets",
-"a": "Francisco de Assis Zampirolli, V. R. Batista, E. A. A. Iriarte, I. Antunes Jr",
+"a": "Francisco de Assis Zampirolli, Valério Batista, E. A. A. Iriarte, I. Antunes Jr",
 "v": "Simpósio Brasileiro de Informática na Educação",
 "d": "10.5753/cbie.sbie.2020.51",
 "u": "",
@@ -355,7 +355,7 @@ window.PUBS=[
 {
 "y": 2019,
 "t": "A Generator and Corrector of Parametric Questions in Hard Copy",
-"a": "Fernando Teubl, V. R. Batista, Francisco de Assis Zampirolli",
+"a": "Fernando Teubl, Valério Batista, Francisco de Assis Zampirolli",
 "v": "International Conference on Information Technology : New Generations",
 "d": "10.1007/978-3-030-14070-0_37",
 "u": "",
@@ -377,7 +377,7 @@ window.PUBS=[
 {
 "y": 2019,
 "t": "Online Generator and Corrector of Parametric Questions in Hard Copy Useful for the Elaboration of Thousands of Individualized Exams",
-"a": "Francisco de Assis Zampirolli, Fernando Teubl, V. R. Batista",
+"a": "Francisco de Assis Zampirolli, Fernando Teubl, Valério Batista",
 "v": "International Conference on Computer Supported Education",
 "d": "10.5220/0007672603520359",
 "u": "",
@@ -388,7 +388,7 @@ window.PUBS=[
 {
 "y": 2018,
 "t": "Critérios para inserção de estratégias cognitivas e metacognitivas no desenvolvimento de lógica de programação em ambientes virtuais de aprendizagem",
-"a": "Carla Rodriguez, R. V. Rocha, Denise Goya, M. L. F. Venero, Francisco de Assis Zampirolli",
+"a": "C. L. Rodriguez, R. V. Rocha, Denise Goya, M. L. F. Venero, Francisco de Assis Zampirolli",
 "v": "Simpósio Brasileiro de Informática na Educação",
 "d": "10.5753/cbie.sbie.2018.1183",
 "u": "",
@@ -410,7 +410,7 @@ window.PUBS=[
 {
 "y": 2018,
 "t": "Método baseado nos Referenciais de Formação da SBC para reestruturação de descritivos de disciplinas de Ciência da Computação em conformidade com as DCN de 2016",
-"a": "A. Calsavara, A. P. G. Ana, Francisco de Assis Zampirolli, L. S. G. Carvalho, M. Jonathan, R. C. M. Correia",
+"a": "A. Calsavara, A. P. G. Serra, Francisco de Assis Zampirolli, L. S. G. Carvalho, M. Jonathan, R. C. M. Correia",
 "v": "Workshop sobre Educação em Computação",
 "d": "10.5753/wei.2018.3517",
 "u": "",
@@ -421,7 +421,7 @@ window.PUBS=[
 {
 "y": 2018,
 "t": "Optimising Robotic Pool-Cleaning with a Genetic Algorithm",
-"a": "V. R. Batista, Francisco de Assis Zampirolli",
+"a": "Valério Batista, Francisco de Assis Zampirolli",
 "v": "Journal of Intelligent & Robotic Systems",
 "d": "10.1007/s10846-018-0953-y",
 "u": "",
@@ -477,7 +477,7 @@ window.PUBS=[
 "y": 2017,
 "t": "Referenciais de Formação: Bacharelado em Ciência da Computação",
 "a": "A. Calsavara, A. P. G. Serra, Francisco de Assis Zampirolli, L. S. G. Carvalho, M. Jonathan, R. C. M. Correia",
-"v": "In: Zorzo, A. F.; Nunes, D.; Matos, E.; Steinmacher, I.; Leite, J.; Araujo, R. M.; Correia, R.; Martins, S.. (Org.). Referenciais de Formação para os Cursos de Graduação em Computação",
+"v": "In: Zorzo, A. F.; Nunes, D.; Matos, E.; Steinmacher, I.; Leite, J.; Araujo, R. M.; Correia, R.; Martins, S. (Org.). Referenciais de Formação para os Cursos de Graduação em Computação",
 "d": "",
 "u": "http://www.sbc.org.br/documentos-da-sbc/send/127-educacao/1155-referenciais-de-formacao-para-cursos-de-graduacao-em-computacao-outubro-2017",
 "k": "edu",
@@ -498,7 +498,7 @@ window.PUBS=[
 {
 "y": 2016,
 "t": "An Automatic Generator and Corrector of Multiple Choice Tests with Random Answer Keys",
-"a": "Francisco de Assis Zampirolli, V. R. Batista, J. A. Quilici-Gonzalez",
+"a": "Francisco de Assis Zampirolli, Valério Batista, J. A. Quilici-Gonzalez",
 "v": "IEEE Frontiers in Education Conference",
 "d": "10.1109/fie.2016.7757467",
 "u": "",
@@ -509,7 +509,7 @@ window.PUBS=[
 {
 "y": 2016,
 "t": "An Optimal Cleaning Robot for all Kinds of Reflection Pools",
-"a": "V. R. Batista, Francisco de Assis Zampirolli, J. A. Quilici-Gonzalez",
+"a": "Valério Batista, Francisco de Assis Zampirolli, J. A. Quilici-Gonzalez",
 "v": "International Conference on Modelling, Simulation and Identification",
 "d": "10.2316/p.2016.840-021",
 "u": "",
